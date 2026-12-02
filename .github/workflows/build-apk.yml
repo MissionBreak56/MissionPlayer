@@ -5,6 +5,10 @@ on:
     branches: [ main, master, hardening/missionplayer-v2.26.0 ]
   workflow_dispatch:
 
+concurrency:
+  group: missionplayer-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -92,6 +96,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$GITHUB_REF" = "refs/heads/hardening/missionplayer-v2.26.0" ]; then
+            LATEST_SHA=$(git ls-remote origin "refs/heads/hardening/missionplayer-v2.26.0" | awk '{print $1}')
+            if [ "$LATEST_SHA" != "$GITHUB_SHA" ]; then
+              echo "Skipping release: this workflow run was superseded by a newer branch commit."
+              exit 0
+            fi
+          fi
           VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
           TAG="v$VERSION"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
