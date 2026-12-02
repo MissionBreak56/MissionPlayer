@@ -1,8 +1,8 @@
 package com.missionbreak56.musicplayer.data
 
 import android.content.Context
-import android.text.Html
 import android.os.Build
+import android.text.Html
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -92,9 +92,9 @@ class MyMemoryTranslationProvider : LyricsTranslationProvider {
             }
             val query = URLEncoder.encode(text, "UTF-8")
             val language = URLEncoder.encode("autodetect|$targetLanguage", "UTF-8")
-            val connection = (URL(
+            val connection = URL(
                 "https://api.mymemory.translated.net/get?q=$query&langpair=$language"
-            ).openConnection() as HttpURLConnection)
+            ).openConnection() as HttpURLConnection
             try {
                 connection.connectTimeout = 5_000
                 connection.readTimeout = 10_000
@@ -255,10 +255,16 @@ class LyricsTranslationManager(
                 val text = line.text.trim()
                 if (text.isBlank() || text in setOf("♪", "♫", "♬")) "" else translatedByText[text].orEmpty()
             }
-            if (results.size != lines.size || results.anyIndexed { index, value ->
-                    lines[index].text.isNotBlank() && lines[index].text !in setOf("♪", "♫", "♬") && value.isBlank()
-                }
-            ) throw IOException("Incomplete translation response")
+            if (
+                results.size != lines.size ||
+                    results.anyIndexed { index, value ->
+                        lines[index].text.isNotBlank() &&
+                            lines[index].text !in setOf("♪", "♫", "♬") &&
+                            value.isBlank()
+                    }
+            ) {
+                throw IOException("Incomplete translation response")
+            }
             LyricsTranslationStore.save(context, songId, sourceRaw, targetLanguage, results)
             results
         }
@@ -272,7 +278,6 @@ class LyricsTranslationManager(
         return false
     }
 }
-
 
 /**
  * Google Translate's web endpoint is a secondary provider. It is undocumented and can change

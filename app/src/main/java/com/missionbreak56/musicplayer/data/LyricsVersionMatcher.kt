@@ -20,10 +20,22 @@ data class LyricsVersionCandidate(
 )
 
 enum class LyricsVersionKind {
-    ORIGINAL, LIVE, REMIX, ACOUSTIC, INSTRUMENTAL, REMASTERED, EXTENDED, RADIO_EDIT, OTHER
+    ORIGINAL,
+    LIVE,
+    REMIX,
+    ACOUSTIC,
+    INSTRUMENTAL,
+    REMASTERED,
+    EXTENDED,
+    RADIO_EDIT,
+    OTHER
 }
 
-enum class LyricsMatchConfidence { HIGH, MEDIUM, LOW }
+enum class LyricsMatchConfidence {
+    HIGH,
+    MEDIUM,
+    LOW
+}
 
 data class RankedLyricsVersion(
     val candidate: LyricsVersionCandidate,
@@ -88,8 +100,11 @@ object LyricsVersionMatcher {
             val candidateVersion = detectVersion(candidate.title, candidate.album)
             val titleScore = similarity(requestedTitle, candidate.title)
             val artistScore = if (requestedArtist.isBlank()) 50 else similarity(requestedArtist, candidate.artist)
-            val albumScore = if (requestedAlbum.isBlank() || candidate.album.isBlank()) 50
-                else similarity(requestedAlbum, candidate.album)
+            val albumScore = if (requestedAlbum.isBlank() || candidate.album.isBlank()) {
+                50
+            } else {
+                similarity(requestedAlbum, candidate.album)
+            }
 
             val versionScore = when {
                 requestedVersion == candidateVersion -> 100
@@ -111,8 +126,10 @@ object LyricsVersionMatcher {
                 }
             }
             val syncScore = if (candidate.synced) 100 else 65
-            val score = (titleScore * 30 + artistScore * 25 + versionScore * 25 +
-                albumScore * 5 + durationScore * 10 + syncScore * 5) / 100
+            val scoreNumerator =
+                titleScore * 30 + artistScore * 25 + versionScore * 25 +
+                    albumScore * 5 + durationScore * 10 + syncScore * 5
+            val score = scoreNumerator / 100
             val confidence = when {
                 score >= 82 && titleScore >= 80 && artistScore >= 70 -> LyricsMatchConfidence.HIGH
                 score >= 62 && titleScore >= 60 && artistScore >= 50 -> LyricsMatchConfidence.MEDIUM

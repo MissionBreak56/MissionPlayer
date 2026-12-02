@@ -270,7 +270,9 @@ object Backup {
             val new = old?.let { idMap[it] }
             if (match != null && new != null) {
                 File(tmp, "lyrics_translations/${new}_${match.groupValues[2]}_${match.groupValues[3]}.json")
-            } else null
+            } else {
+                null
+            }
         }
         else -> null
     }
