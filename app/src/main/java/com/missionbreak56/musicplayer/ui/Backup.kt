@@ -239,7 +239,13 @@ object Backup {
                     } catch (failure: IOException) {
                         rollbackFiles()
                         throw IOException("restore failed; previous data was rolled back", failure)
-                    } catch (failure: RuntimeException) {
+                    } catch (failure: IllegalStateException) {
+                        rollbackFiles()
+                        throw IOException("restore failed; previous data was rolled back", failure)
+                    } catch (failure: SecurityException) {
+                        rollbackFiles()
+                        throw IOException("restore failed; previous data was rolled back", failure)
+                    } catch (failure: IllegalArgumentException) {
                         rollbackFiles()
                         throw IOException("restore failed; previous data was rolled back", failure)
                     }
