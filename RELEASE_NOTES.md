@@ -1,3 +1,21 @@
+## MissionPlayer v2.26.0 — Segurança, estabilidade e desempenho
+
+### Segurança e integridade
+- Limita o tamanho descompactado, a quantidade de entradas e o tamanho dos arquivos de backups importados.
+- Restaura arquivos e preferências com rollback em caso de falha durante a aplicação.
+- Limita o tamanho das respostas HTTP usadas na busca de letras.
+- Impede que o pipeline publique APK assinado com uma chave de depuração; exige a chave permanente.
+
+### Estabilidade e desempenho
+- Valida o tamanho, a quantidade de músicas e a integridade do cache local da biblioteca.
+- Preserva o cache anterior quando uma gravação temporária não pode ser concluída.
+- Suspende o temporizador de estatísticas quando a reprodução é pausada.
+- Adiciona testes unitários para leitura e cópia limitada de fluxos.
+
+### Compatibilidade
+- Mantém a arquitetura Android Views/XML, o mecanismo Media3 e o formato atual de backup.
+- Não altera a branch principal; esta versão é construída a partir da branch de hardening.
+
 ## MissionPlayer v2.25.0 — Tradução de letras e busca aprimorada
 
 ### Novidades

@@ -32,6 +32,10 @@ object Backup {
     private const val FORMAT = 1
     private const val JSON_NAME = "backup.json"
     private const val BG_IMAGE = "bg_image.jpg"
+    private const val MAX_BACKUP_ENTRIES = 5_000
+    private const val MAX_BACKUP_TOTAL_BYTES = 128L * 1024 * 1024
+    private const val MAX_BACKUP_ENTRY_BYTES = 32 * 1024 * 1024
+    private const val MAX_BACKUP_JSON_BYTES = 8 * 1024 * 1024
     private val ART_NAME = Regex("[0-9a-f]{40}\\.jpg")
     private val TRANSLATION_NAME = Regex("(\\d+)_([0-9a-f]{64})_([A-Za-z0-9-]+)\\.json")
 
@@ -133,14 +137,23 @@ object Backup {
             try {
                 var json: JSONObject? = null
                 var idMap: Map<Long, Long> = emptyMap()
+                var entryCount = 0
+                var totalBytes = 0L
                 val zip = ZipInputStream(BufferedInputStream(input))
                 try {
                     var entry = zip.nextEntry
                     while (entry != null) {
+                        entryCount++
+                        if (entryCount > MAX_BACKUP_ENTRIES) throw IOException("too many backup entries")
                         val name = entry.name
+                        if (name.length > 240) throw IOException("backup entry name is too long")
                         if (name == JSON_NAME) {
+                            if (json != null) throw IOException("duplicate backup manifest")
+                            val remaining = (MAX_BACKUP_TOTAL_BYTES - totalBytes).coerceAtLeast(0L)
+                            val bytes = BoundedIo.readBytes(zip, minOf(MAX_BACKUP_JSON_BYTES.toLong(), remaining).toInt())
+                            totalBytes += bytes.size
                             val parsed = try {
-                                JSONObject(String(zip.readBytes(), Charsets.UTF_8))
+                                JSONObject(String(bytes, Charsets.UTF_8))
                             } catch (e: Exception) {
                                 throw IOException("invalid backup", e)
                             }
@@ -149,12 +162,22 @@ object Backup {
                             }
                             json = parsed
                             idMap = buildIdMap(parsed)
-                        } else if (json != null && !entry.isDirectory) {
-                            val target = targetFor(tmp, name, idMap)
-                            if (target != null) {
+                        } else {
+                            val target = if (json != null && !entry.isDirectory) targetFor(tmp, name, idMap) else null
+                            val remaining = (MAX_BACKUP_TOTAL_BYTES - totalBytes).coerceAtLeast(0L)
+                            val maxEntry = minOf(MAX_BACKUP_ENTRY_BYTES.toLong(), remaining)
+                            val copied = if (target != null) {
                                 target.parentFile?.mkdirs()
-                                FileOutputStream(target).use { zip.copyTo(it) }
+                                try {
+                                    FileOutputStream(target).use { BoundedIo.copy(zip, it, maxEntry) }
+                                } catch (e: Exception) {
+                                    target.delete()
+                                    throw e
+                                }
+                            } else {
+                                BoundedIo.copy(zip, null, maxEntry)
                             }
+                            totalBytes += copied
                         }
                         zip.closeEntry()
                         entry = zip.nextEntry
@@ -169,18 +192,52 @@ object Backup {
                 val restored = remapPrefs(decodePrefs(data.getJSONArray("prefs")), idMap, missing)
                 val merged = LinkedHashMap<String, Any?>(restored)
                 Prefs.allEntries().forEach { (key, value) -> if (key in EXCLUDED) merged[key] = value }
-                Prefs.replaceAll(merged)
-
-                // pictures and lyrics: swap the old ones for the restored ones
+                val previousPrefs = Prefs.allEntries()
                 val filesDir = app.filesDir
-                for (dir in listOf("folder_art", "song_art", "lyrics", "lyrics_translations")) {
-                    File(filesDir, dir).deleteRecursively()
-                    val src = File(tmp, dir)
-                    if (src.exists()) src.copyRecursively(File(filesDir, dir), overwrite = true)
+                val dataDirs = listOf("folder_art", "song_art", "lyrics", "lyrics_translations")
+                val rollback = File(app.cacheDir, "restore_rollback")
+                rollback.deleteRecursively()
+                rollback.mkdirs()
+                try {
+                    dataDirs.forEach { dir ->
+                        val current = File(filesDir, dir)
+                        if (current.exists()) {
+                            current.copyRecursively(File(rollback, dir), overwrite = true)
+                        }
+                    }
+                    val previousBackground = File(filesDir, BG_IMAGE)
+                    if (previousBackground.exists()) {
+                        previousBackground.copyTo(File(rollback, BG_IMAGE), overwrite = true)
+                    }
+
+                    try {
+                        // Replace files first and preferences last: preferences are the visible commit point.
+                        dataDirs.forEach { dir ->
+                            val destination = File(filesDir, dir)
+                            destination.deleteRecursively()
+                            val source = File(tmp, dir)
+                            if (source.exists()) source.copyRecursively(destination, overwrite = true)
+                        }
+                        val bgDst = File(filesDir, BG_IMAGE)
+                        bgDst.delete()
+                        File(tmp, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
+                        Prefs.replaceAll(merged)
+                    } catch (failure: Exception) {
+                        dataDirs.forEach { dir ->
+                            val destination = File(filesDir, dir)
+                            destination.deleteRecursively()
+                            val old = File(rollback, dir)
+                            if (old.exists()) old.copyRecursively(destination, overwrite = true)
+                        }
+                        val bgDst = File(filesDir, BG_IMAGE)
+                        bgDst.delete()
+                        File(rollback, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
+                        Prefs.replaceAll(previousPrefs)
+                        throw IOException("restore failed; previous data was rolled back", failure)
+                    }
+                } finally {
+                    rollback.deleteRecursively()
                 }
-                val bgDst = File(filesDir, BG_IMAGE)
-                bgDst.delete()
-                File(tmp, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
                 SongArt.reset()
 
                 RestoreResult(matched = idMap.size, missing = missing.size)

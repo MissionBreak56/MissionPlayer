@@ -63,9 +63,22 @@ class PlaybackService : MediaSessionService() {
     /** Counts the exact time each song is heard (for the statistics screen). */
     private val listenTick = object : Runnable {
         override fun run() {
-            exo?.let { ListenTracker.tick(it) }
-            handler.postDelayed(this, 1000L)
+            val player = exo
+            if (player?.isPlaying == true) {
+                ListenTracker.tick(player)
+                handler.postDelayed(this, 1000L)
+            }
         }
+    }
+
+    private fun startListenTick() {
+        handler.removeCallbacks(listenTick)
+        if (exo?.isPlaying == true) handler.postDelayed(listenTick, 1000L)
+    }
+
+    private fun stopListenTick() {
+        handler.removeCallbacks(listenTick)
+        ListenTracker.stop()
     }
 
     /**
@@ -120,7 +133,13 @@ class PlaybackService : MediaSessionService() {
         override fun onIsPlayingChanged(isPlaying: Boolean) {
             exo?.let { PlaybackState.savePosition(it) }
             // Resume the position saver only when it has something to save.
-            if (isPlaying) startPositionTick()
+            if (isPlaying) {
+                startPositionTick()
+                startListenTick()
+            } else {
+                handler.removeCallbacks(positionTick)
+                stopListenTick()
+            }
         }
     }
 
@@ -326,8 +345,10 @@ class PlaybackService : MediaSessionService() {
 
         player.addListener(statsListener)
         player.addListener(stateListener)
-        if (player.isPlaying) startPositionTick()
-        handler.postDelayed(listenTick, 1000L)
+        if (player.isPlaying) {
+            startPositionTick()
+            startListenTick()
+        }
         AudioFx.attach(player.audioSessionId)
         SleepTimer.onFinish = { player.pause() }
 
