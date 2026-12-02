@@ -257,11 +257,11 @@ class LyricsTranslationManager(
             }
             if (
                 results.size != lines.size ||
-                    results.anyIndexed { index, value ->
-                        lines[index].text.isNotBlank() &&
-                            lines[index].text !in setOf("♪", "♫", "♬") &&
-                            value.isBlank()
-                    }
+                results.anyIndexed { index, value ->
+                    lines[index].text.isNotBlank() &&
+                        lines[index].text !in setOf("♪", "♫", "♬") &&
+                        value.isBlank()
+                }
             ) {
                 throw IOException("Incomplete translation response")
             }
