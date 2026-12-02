@@ -62,6 +62,10 @@ jobs:
       - name: Report build errors
         if: failure()
         run: |
+          if [ ! -f build.log ]; then
+            echo "Build log was not created; inspect the failing previous step."
+            exit 0
+          fi
           python3 - <<'PY'
           lines = [l.rstrip() for l in open('build.log', errors='replace')]
           keys = ('e: ', 'error:', 'error: ', 'What went wrong', 'Execution failed', 'Unresolved', 'AAPT')
