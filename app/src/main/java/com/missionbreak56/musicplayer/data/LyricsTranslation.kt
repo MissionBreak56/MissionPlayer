@@ -426,7 +426,9 @@ class FallbackLyricsTranslationProvider(
                 lastError = IOException("Translation provider returned an incomplete batch")
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
-            } catch (error: Exception) {
+            } catch (error: IOException) {
+                lastError = error
+            } catch (error: org.json.JSONException) {
                 lastError = error
             }
         }

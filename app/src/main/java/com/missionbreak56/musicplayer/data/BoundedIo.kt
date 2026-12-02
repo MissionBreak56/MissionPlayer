@@ -21,13 +21,16 @@ internal object BoundedIo {
         var total = 0L
         while (true) {
             val count = input.read(buffer)
-            if (count < 0) break
-            if (count == 0) continue
-            if (count.toLong() > maxBytes - total) {
-                throw IOException("stream exceeds the $maxBytes byte limit")
+            if (count < 0) {
+                break
             }
-            output?.write(buffer, 0, count)
-            total += count
+            if (count > 0) {
+                if (count.toLong() > maxBytes - total) {
+                    throw IOException("stream exceeds the $maxBytes byte limit")
+                }
+                output?.write(buffer, 0, count)
+                total += count
+            }
         }
         return total
     }

@@ -608,6 +608,7 @@ class PlayerActivity : PlayerBoundActivity() {
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     private fun loadLyrics(id: Long) {
         translationJob?.cancel()
         translationJob = null
@@ -726,8 +727,9 @@ class PlayerActivity : PlayerBoundActivity() {
         translationJob = lifecycleScope.launch {
             try {
                 val translated = withContext(Dispatchers.IO) {
-                    val source = LyricsIndex.fullText(applicationContext, song)
-                        ?: throw IllegalStateException("Lyrics source is unavailable")
+                    val source = checkNotNull(LyricsIndex.fullText(applicationContext, song)) {
+                        "Lyrics source is unavailable"
+                    }
                     translationManager.translate(applicationContext, id, source, lines, "pt-BR")
                 }
                 if (shownId == id && translationEnabled) {

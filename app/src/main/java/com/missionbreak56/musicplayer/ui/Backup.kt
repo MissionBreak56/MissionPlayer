@@ -211,6 +211,19 @@ object Backup {
                         previousBackground.copyTo(File(rollback, BG_IMAGE), overwrite = true)
                     }
 
+                    fun rollbackFiles() {
+                        dataDirs.forEach { dir ->
+                            val destination = File(filesDir, dir)
+                            destination.deleteRecursively()
+                            val old = File(rollback, dir)
+                            if (old.exists()) old.copyRecursively(destination, overwrite = true)
+                        }
+                        val bgDst = File(filesDir, BG_IMAGE)
+                        bgDst.delete()
+                        File(rollback, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
+                        Prefs.replaceAll(previousPrefs)
+                    }
+
                     try {
                         // Replace files first and preferences last: preferences are the visible commit point.
                         dataDirs.forEach { dir ->
@@ -223,17 +236,11 @@ object Backup {
                         bgDst.delete()
                         File(tmp, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
                         Prefs.replaceAll(merged)
-                    } catch (failure: Exception) {
-                        dataDirs.forEach { dir ->
-                            val destination = File(filesDir, dir)
-                            destination.deleteRecursively()
-                            val old = File(rollback, dir)
-                            if (old.exists()) old.copyRecursively(destination, overwrite = true)
-                        }
-                        val bgDst = File(filesDir, BG_IMAGE)
-                        bgDst.delete()
-                        File(rollback, BG_IMAGE).takeIf { it.exists() }?.copyTo(bgDst, overwrite = true)
-                        Prefs.replaceAll(previousPrefs)
+                    } catch (failure: IOException) {
+                        rollbackFiles()
+                        throw IOException("restore failed; previous data was rolled back", failure)
+                    } catch (failure: RuntimeException) {
+                        rollbackFiles()
                         throw IOException("restore failed; previous data was rolled back", failure)
                     }
                 } finally {
