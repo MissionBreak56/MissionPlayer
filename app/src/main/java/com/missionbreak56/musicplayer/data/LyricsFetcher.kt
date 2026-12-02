@@ -17,6 +17,7 @@ private const val COOLDOWN_MS = 15_000L // pause for a source that answered 429
 private const val FAILS_BEFORE_COOLDOWN = 3
 private const val CONNECT_TIMEOUT_MS = 5_000
 private const val READ_TIMEOUT_MS = 8_000
+private const val MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 private const val DEFAULT_DURATION_TOLERANCE_MS = 3_500L
 
 /** Live, remix and extended recordings can legitimately differ greatly in duration. */
@@ -80,8 +81,12 @@ private fun get(url: String, headers: Map<String, String> = emptyMap()): Http {
         val code = c.responseCode
         if (code == 429) throw RateLimited()
         if (code >= 500 || code == 403) throw IOException("HTTP $code")
+        val declaredLength = c.getHeaderFieldLong("Content-Length", -1L)
+        if (declaredLength > MAX_RESPONSE_BYTES) throw IOException("lyrics response is too large")
         val stream = if (code in 200..299) c.inputStream else c.errorStream
-        val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+        val body = stream?.use {
+            String(BoundedIo.readBytes(it, MAX_RESPONSE_BYTES), Charsets.UTF_8)
+        }.orEmpty()
         return Http(code, body)
     } finally {
         c.disconnect()

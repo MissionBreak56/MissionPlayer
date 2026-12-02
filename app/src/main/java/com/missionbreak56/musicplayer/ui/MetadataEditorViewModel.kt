@@ -373,6 +373,7 @@ class MetadataEditorViewModel(private val app: Application) : AndroidViewModel(a
             try {
                 val found = withContext(Dispatchers.IO) { LyricsFetcher.lookupAll(probe) }
                 val choices = ArrayList<LyricsChoice>()
+
                 // Synced versions first and kept as they are (the tag then carries the time stamps); each also
                 // gets a plain-text twin for people who prefer lyrics without timing.
                 fun versionHint(kind: LyricsVersionKind): String = when (kind) {

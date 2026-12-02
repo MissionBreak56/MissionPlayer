@@ -2,8 +2,12 @@ name: Build ARM64 Release APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, hardening/missionplayer-v2.26.0 ]
   workflow_dispatch:
+
+concurrency:
+  group: missionplayer-build-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -29,24 +33,22 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Prepare signing key
+      - name: Prepare permanent signing key
         env:
           KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            # Permanent release key stored in GitHub secrets (same signature on every version)
-            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
-            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
-          else
-            echo "::warning::SIGNING_KEYSTORE_BASE64 secret not set; falling back to a temporary debug key"
-            mkdir -p "$HOME/.android"
-            keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
-              -storepass android -keypass android \
-              -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Permanent Android signing secrets are required. Refusing to publish a debug-signed APK."
+            exit 1
           fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          test -s "$RUNNER_TEMP/release.jks"
+          keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
       - name: Run JVM unit tests
         run: gradle :app:testDebugUnitTest --no-daemon
@@ -64,6 +66,10 @@ jobs:
       - name: Report build errors
         if: failure()
         run: |
+          if [ ! -f build.log ]; then
+            echo "Build log was not created; inspect the failing previous step."
+            exit 0
+          fi
           python3 - <<'PY'
           lines = [l.rstrip() for l in open('build.log', errors='replace')]
           keys = ('e: ', 'error:', 'error: ', 'What went wrong', 'Execution failed', 'Unresolved', 'AAPT')
@@ -86,10 +92,17 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/hardening/missionplayer-v2.26.0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "$GITHUB_REF" = "refs/heads/hardening/missionplayer-v2.26.0" ]; then
+            LATEST_SHA=$(git ls-remote origin "refs/heads/hardening/missionplayer-v2.26.0" | awk '{print $1}')
+            if [ "$LATEST_SHA" != "$GITHUB_SHA" ]; then
+              echo "Skipping release: this workflow run was superseded by a newer branch commit."
+              exit 0
+            fi
+          fi
           VERSION=$(grep -m1 'versionName' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
           TAG="v$VERSION"
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)

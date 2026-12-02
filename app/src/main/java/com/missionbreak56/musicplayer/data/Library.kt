@@ -3,6 +3,8 @@ package com.missionbreak56.musicplayer.data
 import android.content.Context
 import com.missionbreak56.musicplayer.R
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -43,6 +45,7 @@ object Library {
         private set
 
     private val listeners = CopyOnWriteArrayList<() -> Unit>()
+    private val loadMutex = Mutex()
 
     fun addListener(listener: () -> Unit) {
         listeners.addIfAbsent(listener)
@@ -54,8 +57,8 @@ object Library {
 
     fun song(id: Long): Song? = byId[id] ?: allById[id]
 
-    suspend fun load(context: Context, force: Boolean = true) {
-        if (loaded && !force) return
+    suspend fun load(context: Context, force: Boolean = true) = loadMutex.withLock {
+        if (loaded && !force) return@withLock
         val app = context.applicationContext
 
         // 1. Show the last known library at once, while MediaStore is queried below.
