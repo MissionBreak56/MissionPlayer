@@ -15,6 +15,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+private const val MAX_TRANSLATION_RESPONSE_BYTES = 1024 * 1024
+
 /**
  * Uses MyMemory's public endpoint. It does not require an API key, but it has public-service
  * quotas and availability limits. Lyrics are sent to this third-party service when requested.
@@ -48,7 +50,7 @@ class MyMemoryTranslationProvider : LyricsTranslationProvider {
                 connection.setRequestProperty("User-Agent", "MissionPlayer/2.7")
                 val code = connection.responseCode
                 if (code !in 200..299) throw IOException("Translation service HTTP $code")
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val body = String(BoundedIo.readBytes(connection.inputStream, MAX_TRANSLATION_RESPONSE_BYTES), Charsets.UTF_8)
                 val json = JSONObject(body)
                 if (json.optInt("responseStatus", 0) != 200) {
                     throw IOException(json.optString("responseDetails", "Translation unavailable"))
@@ -96,7 +98,7 @@ class GoogleWebTranslationProvider : LyricsTranslationProvider {
                 connection.setRequestProperty("User-Agent", "Mozilla/5.0 MissionPlayer")
                 val code = connection.responseCode
                 if (code !in 200..299) throw IOException("Google translation HTTP $code")
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val body = String(BoundedIo.readBytes(connection.inputStream, MAX_TRANSLATION_RESPONSE_BYTES), Charsets.UTF_8)
                 val segments = JSONArray(body).optJSONArray(0)
                     ?: throw IOException("Invalid Google translation response")
                 val translated = buildString {
@@ -131,7 +133,7 @@ class GoogleWebTranslationProvider : LyricsTranslationProvider {
                 connection.setRequestProperty("User-Agent", "Mozilla/5.0 MissionPlayer")
                 val code = connection.responseCode
                 if (code !in 200..299) throw IOException("Google translation HTTP $code")
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val body = String(BoundedIo.readBytes(connection.inputStream, MAX_TRANSLATION_RESPONSE_BYTES), Charsets.UTF_8)
                 val segments = JSONArray(body).optJSONArray(0)
                     ?: throw IOException("Invalid Google translation response")
                 val translated = buildString {
@@ -169,7 +171,7 @@ class ApertiumEnglishPortugueseProvider : LyricsTranslationProvider {
                 connection.setRequestProperty("User-Agent", "MissionPlayer/2.7")
                 val code = connection.responseCode
                 if (code !in 200..299) throw IOException("Apertium translation HTTP $code")
-                val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                val body = String(BoundedIo.readBytes(connection.inputStream, MAX_TRANSLATION_RESPONSE_BYTES), Charsets.UTF_8)
                 val json = JSONObject(body)
                 if (json.optInt("responseStatus", 0) != 200) {
                     throw IOException(json.optString("responseDetails", "Apertium unavailable"))
