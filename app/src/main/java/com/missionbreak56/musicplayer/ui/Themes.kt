@@ -229,7 +229,7 @@ object Themes {
     }
 
     /** Layers the user's look settings over the chosen theme. */
-    fun applyOverlays(theme: Resources.Theme, resources: Resources, packageName: String) {
+    fun applyOverlays(theme: Resources.Theme) {
         backgroundOverlays.getOrNull(Prefs.backgroundStyle)?.takeIf { it != 0 }?.let { theme.applyStyle(it, true) }
         val accent = Prefs.accent
         if (isWheel(accent)) {

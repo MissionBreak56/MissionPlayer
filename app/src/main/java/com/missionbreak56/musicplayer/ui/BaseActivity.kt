@@ -38,7 +38,7 @@ abstract class BaseActivity : AppCompatActivity() {
     /** Puts the accent / font / corner / background choices over whatever theme was just applied. */
     override fun onApplyThemeResource(theme: Resources.Theme, resid: Int, first: Boolean) {
         super.onApplyThemeResource(theme, resid, first)
-        Themes.applyOverlays(theme, resources, packageName)
+        Themes.applyOverlays(theme)
     }
 
     override fun setContentView(view: View?) {
