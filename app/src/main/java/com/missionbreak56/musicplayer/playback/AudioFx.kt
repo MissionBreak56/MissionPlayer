@@ -4,17 +4,22 @@ import android.content.SharedPreferences
 import android.media.audiofx.BassBoost
 import android.media.audiofx.Equalizer
 import android.media.audiofx.LoudnessEnhancer
-import android.media.audiofx.Virtualizer
+import android.os.Build
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
 import com.missionbreak56.musicplayer.data.Prefs
 
 /**
- * Equalizer, bass boost and virtualizer attached to the player's audio session.
+ * Equalizer, bass boost and platform spatialization attached to the player's audio session.
  * Settings live in [Prefs]; any change to an `fx_*` key is re-applied immediately.
  */
+@androidx.annotation.OptIn(UnstableApi::class)
 object AudioFx {
+    private var player: ExoPlayer? = null
     private var eq: Equalizer? = null
     private var bass: BassBoost? = null
-    private var virt: Virtualizer? = null
     private var loud: LoudnessEnhancer? = null
 
     /** Highest volume boost offered (millibels, 1500 = +15 dB). */
@@ -33,28 +38,45 @@ object AudioFx {
         val presets: List<String>
     )
 
-    fun attach(sessionId: Int) {
+    fun attach(exoPlayer: ExoPlayer) {
         release()
+        player = exoPlayer
+        val sessionId = exoPlayer.audioSessionId
         try { eq = Equalizer(0, sessionId) } catch (_: Throwable) { eq = null }
         try { bass = BassBoost(0, sessionId) } catch (_: Throwable) { bass = null }
-        try { virt = Virtualizer(0, sessionId) } catch (_: Throwable) { virt = null }
         try { loud = LoudnessEnhancer(sessionId) } catch (_: Throwable) { loud = null }
         Prefs.registerListener(prefListener)
         apply()
     }
 
     fun release() {
+        Prefs.unregisterListener(prefListener)
         try { eq?.release() } catch (_: Throwable) {}
         try { bass?.release() } catch (_: Throwable) {}
-        try { virt?.release() } catch (_: Throwable) {}
         try { loud?.release() } catch (_: Throwable) {}
         eq = null
         bass = null
-        virt = null
         loud = null
+        player = null
     }
 
     fun apply() {
+        // Spatialization is now delegated to Android's audio pipeline. On API 32+
+        // Media3 forwards this behavior to platform AudioAttributes; older versions
+        // simply retain their normal system behavior.
+        try {
+            val attributes = AudioAttributes.Builder()
+                .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
+                .setUsage(C.USAGE_MEDIA)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                attributes.setSpatializationBehavior(
+                    if (Prefs.fxSpatialAudio) C.SPATIALIZATION_BEHAVIOR_AUTO
+                    else C.SPATIALIZATION_BEHAVIOR_NEVER
+                )
+            }
+            player?.setAudioAttributes(attributes.build(), true)
+        } catch (_: Throwable) {}
+
         val enabled = Prefs.fxEnabled
         try {
             eq?.let { e ->
@@ -75,13 +97,6 @@ object AudioFx {
                 val strength = Prefs.fxBass
                 b.setEnabled(enabled && strength > 0)
                 if (b.strengthSupported) b.setStrength(strength.coerceIn(0, 1000).toShort())
-            }
-        } catch (_: Throwable) {}
-        try {
-            virt?.let { v ->
-                val strength = Prefs.fxVirtualizer
-                v.setEnabled(enabled && strength > 0)
-                if (v.strengthSupported) v.setStrength(strength.coerceIn(0, 1000).toShort())
             }
         } catch (_: Throwable) {}
 

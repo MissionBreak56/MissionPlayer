@@ -100,7 +100,7 @@ class UrlConnectionFetcher(private val userAgent: String) : HttpFetcher {
     }
 
     private fun readLimited(conn: HttpURLConnection, maxBytes: Int): ByteArray {
-        val declared = conn.contentLengthLong
+        val declared = conn.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
         if (declared > maxBytes) throw OnlineException(OnlineError.INVALID_RESPONSE, "Response too large")
         val out = ByteArrayOutputStream()
         val buffer = ByteArray(32 * 1024)

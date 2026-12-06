@@ -11,6 +11,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -170,16 +171,29 @@ object CoverSearch {
             job = activity.lifecycleScope.launch {
                 try {
                     val result = withContext(Dispatchers.IO) { search(q) }
+                    val old = hits
+                    val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                        override fun getOldListSize() = old.size
+                        override fun getNewListSize() = result.size
+                        override fun areItemsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition].thumbUrl == result[newPosition].thumbUrl
+                        override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition].label == result[newPosition].label && old[oldPosition].bigUrl == result[newPosition].bigUrl
+                    })
                     hits = result
-                    adapter.notifyDataSetChanged()
+                    diff.dispatchUpdatesTo(adapter)
                     status.text = if (result.isEmpty()) {
                         tr("Nenhuma capa encontrada.", "No covers found.")
                     } else {
                         tr("Toque em uma capa para usar.", "Tap a cover to use it.")
                     }
                 } catch (_: Throwable) {
+                    val old = hits
                     hits = emptyList()
-                    adapter.notifyDataSetChanged()
+                    DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                        override fun getOldListSize() = old.size
+                        override fun getNewListSize() = 0
+                        override fun areItemsTheSame(oldPosition: Int, newPosition: Int) = false
+                        override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = false
+                    }).dispatchUpdatesTo(adapter)
                     status.text = tr("Falha na busca. Verifique a internet.", "Search failed. Check your connection.")
                 }
             }

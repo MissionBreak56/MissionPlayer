@@ -6,6 +6,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.util.AttributeSet
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
 import androidx.core.graphics.ColorUtils
@@ -47,7 +48,12 @@ class AlphaIndexBar
             rect.set(w * 0.1f, 0f, w * 0.9f, height.toFloat())
             canvas.drawRoundRect(rect, w / 2f, w / 2f, pill)
 
-            paint.textSize = minOf(cell * 0.68f, 11f * resources.displayMetrics.scaledDensity)
+            val textSizePx = TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_SP,
+                11f,
+                resources.displayMetrics
+            )
+            paint.textSize = minOf(cell * 0.68f, textSizePx)
             for (i in letters.indices) {
                 val letter = letters[i]
                 paint.color = when {
@@ -58,6 +64,11 @@ class AlphaIndexBar
                 val y = cell * i + cell / 2f - (paint.descent() + paint.ascent()) / 2f
                 canvas.drawText(letter, w / 2f, y, paint)
             }
+        }
+
+        override fun performClick(): Boolean {
+            super.performClick()
+            return true
         }
 
         override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -72,7 +83,14 @@ class AlphaIndexBar
                     }
                     return true
                 }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                MotionEvent.ACTION_UP -> {
+                    active = -1
+                    invalidate()
+                    onLetter?.invoke(null)
+                    performClick()
+                    return true
+                }
+                MotionEvent.ACTION_CANCEL -> {
                     active = -1
                     invalidate()
                     onLetter?.invoke(null)

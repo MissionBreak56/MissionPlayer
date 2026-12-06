@@ -123,7 +123,8 @@ object AppUpdater {
             c.readTimeout = 30_000
             try {
                 if (c.responseCode != HttpURLConnection.HTTP_OK) throw IOException("Download HTTP ${c.responseCode}")
-                val total = if (c.contentLengthLong > 0) c.contentLengthLong else info.apkSize
+                val contentLength = c.contentLength.toLong()
+                val total = if (contentLength > 0L) contentLength else info.apkSize
                 val sha = MessageDigest.getInstance("SHA-256")
                 var done = 0L
                 c.inputStream.use { input ->

@@ -122,6 +122,81 @@ object Themes {
         return Color.HSVToColor(floatArrayOf(hue.coerceIn(0, WHEEL_HUES - 1) * 5f, t[0], t[1]))
     }
 
+    private val wheelOverlays = arrayOf(
+        intArrayOf(R.style.Overlay_Wheel_0_0, R.style.Overlay_Wheel_0_1, R.style.Overlay_Wheel_0_2, R.style.Overlay_Wheel_0_3, R.style.Overlay_Wheel_0_4),
+        intArrayOf(R.style.Overlay_Wheel_1_0, R.style.Overlay_Wheel_1_1, R.style.Overlay_Wheel_1_2, R.style.Overlay_Wheel_1_3, R.style.Overlay_Wheel_1_4),
+        intArrayOf(R.style.Overlay_Wheel_2_0, R.style.Overlay_Wheel_2_1, R.style.Overlay_Wheel_2_2, R.style.Overlay_Wheel_2_3, R.style.Overlay_Wheel_2_4),
+        intArrayOf(R.style.Overlay_Wheel_3_0, R.style.Overlay_Wheel_3_1, R.style.Overlay_Wheel_3_2, R.style.Overlay_Wheel_3_3, R.style.Overlay_Wheel_3_4),
+        intArrayOf(R.style.Overlay_Wheel_4_0, R.style.Overlay_Wheel_4_1, R.style.Overlay_Wheel_4_2, R.style.Overlay_Wheel_4_3, R.style.Overlay_Wheel_4_4),
+        intArrayOf(R.style.Overlay_Wheel_5_0, R.style.Overlay_Wheel_5_1, R.style.Overlay_Wheel_5_2, R.style.Overlay_Wheel_5_3, R.style.Overlay_Wheel_5_4),
+        intArrayOf(R.style.Overlay_Wheel_6_0, R.style.Overlay_Wheel_6_1, R.style.Overlay_Wheel_6_2, R.style.Overlay_Wheel_6_3, R.style.Overlay_Wheel_6_4),
+        intArrayOf(R.style.Overlay_Wheel_7_0, R.style.Overlay_Wheel_7_1, R.style.Overlay_Wheel_7_2, R.style.Overlay_Wheel_7_3, R.style.Overlay_Wheel_7_4),
+        intArrayOf(R.style.Overlay_Wheel_8_0, R.style.Overlay_Wheel_8_1, R.style.Overlay_Wheel_8_2, R.style.Overlay_Wheel_8_3, R.style.Overlay_Wheel_8_4),
+        intArrayOf(R.style.Overlay_Wheel_9_0, R.style.Overlay_Wheel_9_1, R.style.Overlay_Wheel_9_2, R.style.Overlay_Wheel_9_3, R.style.Overlay_Wheel_9_4),
+        intArrayOf(R.style.Overlay_Wheel_10_0, R.style.Overlay_Wheel_10_1, R.style.Overlay_Wheel_10_2, R.style.Overlay_Wheel_10_3, R.style.Overlay_Wheel_10_4),
+        intArrayOf(R.style.Overlay_Wheel_11_0, R.style.Overlay_Wheel_11_1, R.style.Overlay_Wheel_11_2, R.style.Overlay_Wheel_11_3, R.style.Overlay_Wheel_11_4),
+        intArrayOf(R.style.Overlay_Wheel_12_0, R.style.Overlay_Wheel_12_1, R.style.Overlay_Wheel_12_2, R.style.Overlay_Wheel_12_3, R.style.Overlay_Wheel_12_4),
+        intArrayOf(R.style.Overlay_Wheel_13_0, R.style.Overlay_Wheel_13_1, R.style.Overlay_Wheel_13_2, R.style.Overlay_Wheel_13_3, R.style.Overlay_Wheel_13_4),
+        intArrayOf(R.style.Overlay_Wheel_14_0, R.style.Overlay_Wheel_14_1, R.style.Overlay_Wheel_14_2, R.style.Overlay_Wheel_14_3, R.style.Overlay_Wheel_14_4),
+        intArrayOf(R.style.Overlay_Wheel_15_0, R.style.Overlay_Wheel_15_1, R.style.Overlay_Wheel_15_2, R.style.Overlay_Wheel_15_3, R.style.Overlay_Wheel_15_4),
+        intArrayOf(R.style.Overlay_Wheel_16_0, R.style.Overlay_Wheel_16_1, R.style.Overlay_Wheel_16_2, R.style.Overlay_Wheel_16_3, R.style.Overlay_Wheel_16_4),
+        intArrayOf(R.style.Overlay_Wheel_17_0, R.style.Overlay_Wheel_17_1, R.style.Overlay_Wheel_17_2, R.style.Overlay_Wheel_17_3, R.style.Overlay_Wheel_17_4),
+        intArrayOf(R.style.Overlay_Wheel_18_0, R.style.Overlay_Wheel_18_1, R.style.Overlay_Wheel_18_2, R.style.Overlay_Wheel_18_3, R.style.Overlay_Wheel_18_4),
+        intArrayOf(R.style.Overlay_Wheel_19_0, R.style.Overlay_Wheel_19_1, R.style.Overlay_Wheel_19_2, R.style.Overlay_Wheel_19_3, R.style.Overlay_Wheel_19_4),
+        intArrayOf(R.style.Overlay_Wheel_20_0, R.style.Overlay_Wheel_20_1, R.style.Overlay_Wheel_20_2, R.style.Overlay_Wheel_20_3, R.style.Overlay_Wheel_20_4),
+        intArrayOf(R.style.Overlay_Wheel_21_0, R.style.Overlay_Wheel_21_1, R.style.Overlay_Wheel_21_2, R.style.Overlay_Wheel_21_3, R.style.Overlay_Wheel_21_4),
+        intArrayOf(R.style.Overlay_Wheel_22_0, R.style.Overlay_Wheel_22_1, R.style.Overlay_Wheel_22_2, R.style.Overlay_Wheel_22_3, R.style.Overlay_Wheel_22_4),
+        intArrayOf(R.style.Overlay_Wheel_23_0, R.style.Overlay_Wheel_23_1, R.style.Overlay_Wheel_23_2, R.style.Overlay_Wheel_23_3, R.style.Overlay_Wheel_23_4),
+        intArrayOf(R.style.Overlay_Wheel_24_0, R.style.Overlay_Wheel_24_1, R.style.Overlay_Wheel_24_2, R.style.Overlay_Wheel_24_3, R.style.Overlay_Wheel_24_4),
+        intArrayOf(R.style.Overlay_Wheel_25_0, R.style.Overlay_Wheel_25_1, R.style.Overlay_Wheel_25_2, R.style.Overlay_Wheel_25_3, R.style.Overlay_Wheel_25_4),
+        intArrayOf(R.style.Overlay_Wheel_26_0, R.style.Overlay_Wheel_26_1, R.style.Overlay_Wheel_26_2, R.style.Overlay_Wheel_26_3, R.style.Overlay_Wheel_26_4),
+        intArrayOf(R.style.Overlay_Wheel_27_0, R.style.Overlay_Wheel_27_1, R.style.Overlay_Wheel_27_2, R.style.Overlay_Wheel_27_3, R.style.Overlay_Wheel_27_4),
+        intArrayOf(R.style.Overlay_Wheel_28_0, R.style.Overlay_Wheel_28_1, R.style.Overlay_Wheel_28_2, R.style.Overlay_Wheel_28_3, R.style.Overlay_Wheel_28_4),
+        intArrayOf(R.style.Overlay_Wheel_29_0, R.style.Overlay_Wheel_29_1, R.style.Overlay_Wheel_29_2, R.style.Overlay_Wheel_29_3, R.style.Overlay_Wheel_29_4),
+        intArrayOf(R.style.Overlay_Wheel_30_0, R.style.Overlay_Wheel_30_1, R.style.Overlay_Wheel_30_2, R.style.Overlay_Wheel_30_3, R.style.Overlay_Wheel_30_4),
+        intArrayOf(R.style.Overlay_Wheel_31_0, R.style.Overlay_Wheel_31_1, R.style.Overlay_Wheel_31_2, R.style.Overlay_Wheel_31_3, R.style.Overlay_Wheel_31_4),
+        intArrayOf(R.style.Overlay_Wheel_32_0, R.style.Overlay_Wheel_32_1, R.style.Overlay_Wheel_32_2, R.style.Overlay_Wheel_32_3, R.style.Overlay_Wheel_32_4),
+        intArrayOf(R.style.Overlay_Wheel_33_0, R.style.Overlay_Wheel_33_1, R.style.Overlay_Wheel_33_2, R.style.Overlay_Wheel_33_3, R.style.Overlay_Wheel_33_4),
+        intArrayOf(R.style.Overlay_Wheel_34_0, R.style.Overlay_Wheel_34_1, R.style.Overlay_Wheel_34_2, R.style.Overlay_Wheel_34_3, R.style.Overlay_Wheel_34_4),
+        intArrayOf(R.style.Overlay_Wheel_35_0, R.style.Overlay_Wheel_35_1, R.style.Overlay_Wheel_35_2, R.style.Overlay_Wheel_35_3, R.style.Overlay_Wheel_35_4),
+        intArrayOf(R.style.Overlay_Wheel_36_0, R.style.Overlay_Wheel_36_1, R.style.Overlay_Wheel_36_2, R.style.Overlay_Wheel_36_3, R.style.Overlay_Wheel_36_4),
+        intArrayOf(R.style.Overlay_Wheel_37_0, R.style.Overlay_Wheel_37_1, R.style.Overlay_Wheel_37_2, R.style.Overlay_Wheel_37_3, R.style.Overlay_Wheel_37_4),
+        intArrayOf(R.style.Overlay_Wheel_38_0, R.style.Overlay_Wheel_38_1, R.style.Overlay_Wheel_38_2, R.style.Overlay_Wheel_38_3, R.style.Overlay_Wheel_38_4),
+        intArrayOf(R.style.Overlay_Wheel_39_0, R.style.Overlay_Wheel_39_1, R.style.Overlay_Wheel_39_2, R.style.Overlay_Wheel_39_3, R.style.Overlay_Wheel_39_4),
+        intArrayOf(R.style.Overlay_Wheel_40_0, R.style.Overlay_Wheel_40_1, R.style.Overlay_Wheel_40_2, R.style.Overlay_Wheel_40_3, R.style.Overlay_Wheel_40_4),
+        intArrayOf(R.style.Overlay_Wheel_41_0, R.style.Overlay_Wheel_41_1, R.style.Overlay_Wheel_41_2, R.style.Overlay_Wheel_41_3, R.style.Overlay_Wheel_41_4),
+        intArrayOf(R.style.Overlay_Wheel_42_0, R.style.Overlay_Wheel_42_1, R.style.Overlay_Wheel_42_2, R.style.Overlay_Wheel_42_3, R.style.Overlay_Wheel_42_4),
+        intArrayOf(R.style.Overlay_Wheel_43_0, R.style.Overlay_Wheel_43_1, R.style.Overlay_Wheel_43_2, R.style.Overlay_Wheel_43_3, R.style.Overlay_Wheel_43_4),
+        intArrayOf(R.style.Overlay_Wheel_44_0, R.style.Overlay_Wheel_44_1, R.style.Overlay_Wheel_44_2, R.style.Overlay_Wheel_44_3, R.style.Overlay_Wheel_44_4),
+        intArrayOf(R.style.Overlay_Wheel_45_0, R.style.Overlay_Wheel_45_1, R.style.Overlay_Wheel_45_2, R.style.Overlay_Wheel_45_3, R.style.Overlay_Wheel_45_4),
+        intArrayOf(R.style.Overlay_Wheel_46_0, R.style.Overlay_Wheel_46_1, R.style.Overlay_Wheel_46_2, R.style.Overlay_Wheel_46_3, R.style.Overlay_Wheel_46_4),
+        intArrayOf(R.style.Overlay_Wheel_47_0, R.style.Overlay_Wheel_47_1, R.style.Overlay_Wheel_47_2, R.style.Overlay_Wheel_47_3, R.style.Overlay_Wheel_47_4),
+        intArrayOf(R.style.Overlay_Wheel_48_0, R.style.Overlay_Wheel_48_1, R.style.Overlay_Wheel_48_2, R.style.Overlay_Wheel_48_3, R.style.Overlay_Wheel_48_4),
+        intArrayOf(R.style.Overlay_Wheel_49_0, R.style.Overlay_Wheel_49_1, R.style.Overlay_Wheel_49_2, R.style.Overlay_Wheel_49_3, R.style.Overlay_Wheel_49_4),
+        intArrayOf(R.style.Overlay_Wheel_50_0, R.style.Overlay_Wheel_50_1, R.style.Overlay_Wheel_50_2, R.style.Overlay_Wheel_50_3, R.style.Overlay_Wheel_50_4),
+        intArrayOf(R.style.Overlay_Wheel_51_0, R.style.Overlay_Wheel_51_1, R.style.Overlay_Wheel_51_2, R.style.Overlay_Wheel_51_3, R.style.Overlay_Wheel_51_4),
+        intArrayOf(R.style.Overlay_Wheel_52_0, R.style.Overlay_Wheel_52_1, R.style.Overlay_Wheel_52_2, R.style.Overlay_Wheel_52_3, R.style.Overlay_Wheel_52_4),
+        intArrayOf(R.style.Overlay_Wheel_53_0, R.style.Overlay_Wheel_53_1, R.style.Overlay_Wheel_53_2, R.style.Overlay_Wheel_53_3, R.style.Overlay_Wheel_53_4),
+        intArrayOf(R.style.Overlay_Wheel_54_0, R.style.Overlay_Wheel_54_1, R.style.Overlay_Wheel_54_2, R.style.Overlay_Wheel_54_3, R.style.Overlay_Wheel_54_4),
+        intArrayOf(R.style.Overlay_Wheel_55_0, R.style.Overlay_Wheel_55_1, R.style.Overlay_Wheel_55_2, R.style.Overlay_Wheel_55_3, R.style.Overlay_Wheel_55_4),
+        intArrayOf(R.style.Overlay_Wheel_56_0, R.style.Overlay_Wheel_56_1, R.style.Overlay_Wheel_56_2, R.style.Overlay_Wheel_56_3, R.style.Overlay_Wheel_56_4),
+        intArrayOf(R.style.Overlay_Wheel_57_0, R.style.Overlay_Wheel_57_1, R.style.Overlay_Wheel_57_2, R.style.Overlay_Wheel_57_3, R.style.Overlay_Wheel_57_4),
+        intArrayOf(R.style.Overlay_Wheel_58_0, R.style.Overlay_Wheel_58_1, R.style.Overlay_Wheel_58_2, R.style.Overlay_Wheel_58_3, R.style.Overlay_Wheel_58_4),
+        intArrayOf(R.style.Overlay_Wheel_59_0, R.style.Overlay_Wheel_59_1, R.style.Overlay_Wheel_59_2, R.style.Overlay_Wheel_59_3, R.style.Overlay_Wheel_59_4),
+        intArrayOf(R.style.Overlay_Wheel_60_0, R.style.Overlay_Wheel_60_1, R.style.Overlay_Wheel_60_2, R.style.Overlay_Wheel_60_3, R.style.Overlay_Wheel_60_4),
+        intArrayOf(R.style.Overlay_Wheel_61_0, R.style.Overlay_Wheel_61_1, R.style.Overlay_Wheel_61_2, R.style.Overlay_Wheel_61_3, R.style.Overlay_Wheel_61_4),
+        intArrayOf(R.style.Overlay_Wheel_62_0, R.style.Overlay_Wheel_62_1, R.style.Overlay_Wheel_62_2, R.style.Overlay_Wheel_62_3, R.style.Overlay_Wheel_62_4),
+        intArrayOf(R.style.Overlay_Wheel_63_0, R.style.Overlay_Wheel_63_1, R.style.Overlay_Wheel_63_2, R.style.Overlay_Wheel_63_3, R.style.Overlay_Wheel_63_4),
+        intArrayOf(R.style.Overlay_Wheel_64_0, R.style.Overlay_Wheel_64_1, R.style.Overlay_Wheel_64_2, R.style.Overlay_Wheel_64_3, R.style.Overlay_Wheel_64_4),
+        intArrayOf(R.style.Overlay_Wheel_65_0, R.style.Overlay_Wheel_65_1, R.style.Overlay_Wheel_65_2, R.style.Overlay_Wheel_65_3, R.style.Overlay_Wheel_65_4),
+        intArrayOf(R.style.Overlay_Wheel_66_0, R.style.Overlay_Wheel_66_1, R.style.Overlay_Wheel_66_2, R.style.Overlay_Wheel_66_3, R.style.Overlay_Wheel_66_4),
+        intArrayOf(R.style.Overlay_Wheel_67_0, R.style.Overlay_Wheel_67_1, R.style.Overlay_Wheel_67_2, R.style.Overlay_Wheel_67_3, R.style.Overlay_Wheel_67_4),
+        intArrayOf(R.style.Overlay_Wheel_68_0, R.style.Overlay_Wheel_68_1, R.style.Overlay_Wheel_68_2, R.style.Overlay_Wheel_68_3, R.style.Overlay_Wheel_68_4),
+        intArrayOf(R.style.Overlay_Wheel_69_0, R.style.Overlay_Wheel_69_1, R.style.Overlay_Wheel_69_2, R.style.Overlay_Wheel_69_3, R.style.Overlay_Wheel_69_4),
+        intArrayOf(R.style.Overlay_Wheel_70_0, R.style.Overlay_Wheel_70_1, R.style.Overlay_Wheel_70_2, R.style.Overlay_Wheel_70_3, R.style.Overlay_Wheel_70_4),
+        intArrayOf(R.style.Overlay_Wheel_71_0, R.style.Overlay_Wheel_71_1, R.style.Overlay_Wheel_71_2, R.style.Overlay_Wheel_71_3, R.style.Overlay_Wheel_71_4)
+    )
+
     private val cornerOverlays = intArrayOf(
         0, R.style.Overlay_Corner1, R.style.Overlay_Corner2, R.style.Overlay_Corner3
     )
@@ -158,10 +233,7 @@ object Themes {
         backgroundOverlays.getOrNull(Prefs.backgroundStyle)?.takeIf { it != 0 }?.let { theme.applyStyle(it, true) }
         val accent = Prefs.accent
         if (isWheel(accent)) {
-            val id = resources.getIdentifier(
-                "Overlay_Wheel_${wheelHue(accent)}_${wheelTone(accent)}", "style", packageName
-            )
-            if (id != 0) theme.applyStyle(id, true)
+            theme.applyStyle(wheelOverlays[wheelHue(accent)][wheelTone(accent)], true)
         } else if (accent in accentOverlays.indices) {
             theme.applyStyle(accentOverlays[accent], true)
         }

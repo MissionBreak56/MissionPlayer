@@ -30,8 +30,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
 
       - name: Prepare permanent signing key
         env:
@@ -50,8 +51,8 @@ jobs:
           keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Run JVM unit tests
-        run: gradle :app:testDebugUnitTest --no-daemon
+      - name: Run unit tests and lint
+        run: ./gradlew :app:testDebugUnitTest :app:lintDebug --no-daemon
 
       - name: Build release (arm64-v8a)
         shell: bash
@@ -61,7 +62,7 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set -o pipefail
-          gradle clean assembleRelease --no-daemon 2>&1 | tee build.log
+          ./gradlew clean assembleRelease --no-daemon 2>&1 | tee build.log
 
       - name: Report build errors
         if: failure()

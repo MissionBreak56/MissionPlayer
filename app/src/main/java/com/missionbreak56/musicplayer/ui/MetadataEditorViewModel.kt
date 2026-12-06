@@ -659,7 +659,6 @@ class MetadataEditorViewModel(private val app: Application) : AndroidViewModel(a
     override fun onCleared() {
         searchJob?.cancel()
         coverJob?.cancel()
-        super.onCleared()
     }
 
     private companion object {

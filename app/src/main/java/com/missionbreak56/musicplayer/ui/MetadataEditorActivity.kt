@@ -147,7 +147,7 @@ class MetadataEditorActivity : BaseActivity() {
         tv.text = text
         tv.textSize = 15f
         tv.setTypeface(tv.typeface, Typeface.BOLD)
-        tv.setTextColor(MaterialColors.getColor(tv, com.google.android.material.R.attr.colorPrimary))
+        tv.setTextColor(MaterialColors.getColor(tv, androidx.appcompat.R.attr.colorPrimary))
         tv.setPadding(0, dp(20), 0, dp(6))
         androidx.core.view.ViewCompat.setAccessibilityHeading(tv, true)
         form.addView(tv)
@@ -354,7 +354,7 @@ class MetadataEditorActivity : BaseActivity() {
             form.visibility = View.VISIBLE
             statusView.visibility = View.VISIBLE
             statusView.text = s.loadError
-            statusView.setTextColor(MaterialColors.getColor(statusView, com.google.android.material.R.attr.colorError))
+            statusView.setTextColor(MaterialColors.getColor(statusView, androidx.appcompat.R.attr.colorError))
             for (v in listOf(searchBtn, pickBtn, removeBtn, undoBtn, saveBtn, lyricsBtn, coverSearchBtn)) v.isEnabled = false
             return
         }
@@ -363,7 +363,7 @@ class MetadataEditorActivity : BaseActivity() {
             populate()
         }
         val writable = s.format.writable
-        if (!s.loading) durationView.text = tr("Duração: ", "Duration: ") + vm.audioSummary()
+        if (!s.loading) durationView.text = getString(R.string.metadata_duration, vm.audioSummary())
         for ((f, til) in layouts) {
             val supported = s.format.supports(f) || s.loading
             til.visibility = if (supported) View.VISIBLE else View.GONE
@@ -386,7 +386,7 @@ class MetadataEditorActivity : BaseActivity() {
             statusView.visibility = View.VISIBLE
             statusView.text = s.status
             statusView.setTextColor(
-                if (s.statusIsError) MaterialColors.getColor(statusView, com.google.android.material.R.attr.colorError)
+                if (s.statusIsError) MaterialColors.getColor(statusView, androidx.appcompat.R.attr.colorError)
                 else MaterialColors.getColor(statusView, com.google.android.material.R.attr.colorOnSurface)
             )
         }
@@ -424,7 +424,7 @@ class MetadataEditorActivity : BaseActivity() {
         when (val c = s.cover) {
             is CoverUi.Replace -> {
                 coverView.setImageBitmap(c.preview)
-                coverInfo.text = c.label + " — " + tr("será gravada ao salvar", "will be written when you save")
+                coverInfo.text = getString(R.string.metadata_cover_will_save, c.label)
             }
             is CoverUi.Remove -> {
                 coverView.setImageResource(R.drawable.art_placeholder)

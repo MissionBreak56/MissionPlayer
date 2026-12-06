@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -40,8 +41,16 @@ class LibraryPagerAdapter(
 ) : RecyclerView.Adapter<LibraryPagerAdapter.PageHolder>() {
     var order: List<Int> = Prefs.tabOrder()
         set(value) {
-            field = value
-            notifyDataSetChanged()
+            val old = field
+            val next = value.toList()
+            val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+                override fun getOldListSize() = old.size
+                override fun getNewListSize() = next.size
+                override fun areItemsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition] == next[newPosition]
+                override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = true
+            })
+            field = next
+            diff.dispatchUpdatesTo(this@LibraryPagerAdapter)
         }
 
     private val songAdapter = SongAdapter(
@@ -103,7 +112,7 @@ class LibraryPagerAdapter(
             groupAdapters[2]?.submit(snap.artists)
             groupAdapters[3]?.submit(snap.folders)
             ready = true
-            notifyDataSetChanged()
+            notifyItemRangeChanged(0, itemCount)
         }
     }
 

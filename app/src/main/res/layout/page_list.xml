@@ -53,6 +53,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="0"
             android:gravity="end"
+            android:paddingStart="4dp"
             android:paddingEnd="4dp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="13sp" />

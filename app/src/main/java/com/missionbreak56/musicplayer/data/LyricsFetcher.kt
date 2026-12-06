@@ -81,7 +81,7 @@ private fun get(url: String, headers: Map<String, String> = emptyMap()): Http {
         val code = c.responseCode
         if (code == 429) throw RateLimited()
         if (code >= 500 || code == 403) throw IOException("HTTP $code")
-        val declaredLength = c.getHeaderFieldLong("Content-Length", -1L)
+        val declaredLength = c.getHeaderField("Content-Length")?.toLongOrNull() ?: -1L
         if (declaredLength > MAX_RESPONSE_BYTES) throw IOException("lyrics response is too large")
         val stream = if (code in 200..299) c.inputStream else c.errorStream
         val body = stream?.use {

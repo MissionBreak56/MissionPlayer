@@ -192,7 +192,9 @@ object Backup {
                 val missing = HashSet<Long>()
                 val restored = remapPrefs(decodePrefs(data.getJSONArray("prefs")), idMap, missing)
                 val merged = LinkedHashMap<String, Any?>(restored)
-                Prefs.allEntries().forEach { (key, value) -> if (key in EXCLUDED) merged[key] = value }
+                for ((key, value) in Prefs.allEntries()) {
+                    if (key in EXCLUDED) merged[key] = value
+                }
                 val previousPrefs = Prefs.allEntries()
                 val filesDir = app.filesDir
                 val dataDirs = listOf("folder_art", "song_art", "lyrics", "lyrics_translations")
@@ -301,9 +303,10 @@ object Backup {
         val all: List<Song> = Library.allSongs
         val byPath = HashMap<String, Song>(all.size * 2)
         val byMeta = HashMap<String, Song>(all.size * 2)
-        all.forEach { song ->
+        for (song in all) {
             byPath[song.path] = song
-            byMeta.putIfAbsent(meta(song.title, song.artist, song.durationMs), song)
+            val key = meta(song.title, song.artist, song.durationMs)
+            if (!byMeta.containsKey(key)) byMeta[key] = song
         }
         val map = HashMap<Long, Long>()
         val songs = json.optJSONArray("songs") ?: return map
@@ -320,7 +323,7 @@ object Backup {
 
     private fun encodePrefs(prefs: Map<String, Any?>): JSONArray {
         val arr = JSONArray()
-        prefs.forEach { (key, value) ->
+        for ((key, value) in prefs) {
             val o = JSONObject().put("k", key)
             when (value) {
                 is Boolean -> o.put("t", "b").put("v", value)
@@ -329,7 +332,7 @@ object Backup {
                 is Float -> o.put("t", "f").put("v", value.toDouble())
                 is String -> o.put("t", "s").put("v", value)
                 is Set<*> -> o.put("t", "ss").put("v", JSONArray(value.filterIsInstance<String>()))
-                else -> return@forEach
+                else -> continue
             }
             arr.put(o)
         }
@@ -379,12 +382,19 @@ object Backup {
     private fun referencedIds(prefs: Map<String, Any?>): Set<Long> {
         val ids = LinkedHashSet<Long>()
         ID_SET_KEYS.forEach { key ->
-            (prefs[key] as? Set<*>)?.forEach { v -> (v as? String)?.toLongOrNull()?.let { ids.add(it) } }
+            val values = prefs[key] as? Set<*>
+            if (values != null) {
+                for (value in values) {
+                    (value as? String)?.toLongOrNull()?.let { ids.add(it) }
+                }
+            }
         }
-        (prefs[K_PLAYLISTS] as? String)?.let { raw -> parsePlaylists(raw).forEach { ids.addAll(it.second) } }
+        (prefs[K_PLAYLISTS] as? String)?.let { raw ->
+            for (playlist in parsePlaylists(raw)) ids.addAll(playlist.second)
+        }
         K_PAIRS.forEach { key -> (prefs[key] as? String)?.let { ids.addAll(parsePairs(it).keys) } }
         (prefs[K_RECENT] as? String)?.let { ids.addAll(parseIds(it)) }
-        prefs.forEach { (key, value) ->
+        for ((key, value) in prefs) {
             if (key.startsWith(Prefs.KEY_CUSTOM_ORDER) && value is String) ids.addAll(parseIds(value))
         }
         return ids
@@ -412,7 +422,7 @@ object Backup {
         K_PAIRS.forEach { key ->
             (prefs[key] as? String)?.let { raw ->
                 val merged = LinkedHashMap<Long, Long>()
-                parsePairs(raw).forEach { (id, value) ->
+                for ((id, value) in parsePairs(raw)) {
                     map(id)?.let { newId -> merged[newId] = (merged[newId] ?: 0L) + value }
                 }
                 out[key] = merged.entries.joinToString(",") { "${it.key}:${it.value}" }
@@ -421,7 +431,7 @@ object Backup {
         (prefs[K_RECENT] as? String)?.let { raw ->
             out[K_RECENT] = parseIds(raw).mapNotNull { map(it) }.distinct().joinToString(",")
         }
-        prefs.forEach { (key, value) ->
+        for ((key, value) in prefs) {
             if (key.startsWith(Prefs.KEY_CUSTOM_ORDER) && value is String) {
                 out[key] = parseIds(value).mapNotNull { map(it) }.distinct().joinToString(",")
             }
