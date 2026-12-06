@@ -3,6 +3,8 @@ name: Build ARM64 Release APK
 on:
   push:
     branches: [ main, master, hardening/missionplayer-v2.26.0 ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
 
 concurrency:
