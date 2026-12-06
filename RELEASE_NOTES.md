@@ -1,3 +1,21 @@
+## MissionPlayer v2.27.0 — Compatibilidade, estabilidade e desempenho
+
+### Compatibilidade
+- Atualiza o Android Gradle Plugin para 8.13.2 e o Gradle Wrapper para 8.14.8.
+- Atualiza o projeto para compileSdk 36 e dependências compatíveis, mantendo Android 6.0 (API 23) como versão mínima, targetSdk 35 e distribuição ARM64.
+- Corrige integrações com APIs atuais do Media3 e mantém compatibilidade com versões antigas do Android.
+
+### Estabilidade e desempenho
+- Remove usos de APIs Android obsoletas e melhora a gestão do ciclo de vida dos efeitos de áudio.
+- Atualiza os adaptadores da biblioteca para DiffUtil, reduzindo atualizações completas e trabalho desnecessário na interface.
+- Corrige compatibilidade de armazenamento, preferências, rede, backup, recursos e layouts.
+- Mantém o processamento de áudio e os dados do usuário sem exigir migração do formato de backup.
+
+### Validação
+- 48 testes unitários aprovados.
+- Android Lint sem issues ativos.
+- 7 testes instrumentados aprovados no Xiaomi Poco X6 Pro durante a validação da build de desenvolvimento.
+- Release 2.27.0 assinada e instalada; testes funcionais de inicialização, biblioteca, pesquisa e reprodução realizados no Xiaomi Poco X6 Pro.
 ## MissionPlayer v2.26.0 — Segurança, estabilidade e desempenho
 
 ### Segurança e integridade

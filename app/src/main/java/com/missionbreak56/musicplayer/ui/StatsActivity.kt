@@ -73,9 +73,9 @@ class StatsActivity : BaseActivity() {
 
         // Top artists
         val byArtist = HashMap<String, Int>()
-        songs.forEach { s ->
-            val c = counts[s.id] ?: 0
-            if (c > 0) byArtist[s.displayArtist] = (byArtist[s.displayArtist] ?: 0) + c
+        for (song in songs) {
+            val count = counts[song.id] ?: 0
+            if (count > 0) byArtist[song.displayArtist] = (byArtist[song.displayArtist] ?: 0) + count
         }
         val topArtists = byArtist.entries.sortedByDescending { it.value }.take(5)
         section(body, tr("Artistas mais ouvidos", "Top artists"))
@@ -90,9 +90,9 @@ class StatsActivity : BaseActivity() {
 
         // Top albums
         val byAlbum = HashMap<String, Int>()
-        songs.forEach { s ->
-            val c = counts[s.id] ?: 0
-            if (c > 0) byAlbum[s.displayAlbum] = (byAlbum[s.displayAlbum] ?: 0) + c
+        for (song in songs) {
+            val count = counts[song.id] ?: 0
+            if (count > 0) byAlbum[song.displayAlbum] = (byAlbum[song.displayAlbum] ?: 0) + count
         }
         val topAlbums = byAlbum.entries.sortedByDescending { it.value }.take(5)
         section(body, tr("Álbuns mais ouvidos", "Top albums"))

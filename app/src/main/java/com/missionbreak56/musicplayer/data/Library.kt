@@ -68,7 +68,7 @@ object Library {
             if (cached != null && !loaded) {
                 hadCache = true
                 publish(cached)
-                listeners.forEach { it() }
+                for (listener in listeners) listener()
             }
         }
 
@@ -81,7 +81,7 @@ object Library {
         // Reloading on every return to the app must not rebuild the lists when nothing changed,
         // otherwise a tap right after coming back is swallowed by the refresh.
         if (changed) {
-            listeners.forEach { it() }
+            for (listener in listeners) listener()
             withContext(Dispatchers.IO) { SongCache.write(app, fresh) }
         } else if (!hadCache && !SongCache.exists(app)) {
             withContext(Dispatchers.IO) { SongCache.write(app, fresh) }
@@ -115,7 +115,9 @@ object Library {
         songs = visible
         byId = visible.associateBy { it.id }
         derived = Derived(visible)
-        if (notify) listeners.forEach { it() }
+        if (notify) {
+            for (listener in listeners) listener()
+        }
     }
 
     fun hideSong(id: Long) {
@@ -168,7 +170,7 @@ object Library {
         val saved = Prefs.customOrder(scope)
         if (saved.isEmpty()) return if (scope == "songs") list.sortedByText { it.displayTitle } else list
         val position = HashMap<Long, Int>(saved.size * 2)
-        saved.forEachIndexed { i, id -> position.putIfAbsent(id, i) }
+        saved.forEachIndexed { i, id -> if (!position.containsKey(id)) position[id] = i }
         val known = list.filter { it.id in position }.sortedBy { position[it.id] }
         val fresh = list.filter { it.id !in position }.sortedByText { it.displayTitle }
         return known + fresh

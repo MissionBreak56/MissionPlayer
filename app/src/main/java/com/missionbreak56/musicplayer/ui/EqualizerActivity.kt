@@ -95,9 +95,9 @@ class EqualizerActivity : BaseActivity() {
         binding.sliderBass.addOnChangeListener { _, v, fromUser ->
             if (fromUser) Prefs.fxBass = v.toInt()
         }
-        binding.sliderSurround.value = Prefs.fxVirtualizer.toFloat().coerceIn(0f, 1000f)
-        binding.sliderSurround.addOnChangeListener { _, v, fromUser ->
-            if (fromUser) Prefs.fxVirtualizer = v.toInt()
+        binding.switchSpatialAudio.isChecked = Prefs.fxSpatialAudio
+        binding.switchSpatialAudio.setOnCheckedChangeListener { _, checked ->
+            Prefs.fxSpatialAudio = checked
         }
 
         binding.btnPreset.setOnClickListener {
@@ -133,12 +133,12 @@ class EqualizerActivity : BaseActivity() {
         Prefs.setFxLevels(levels)
         Prefs.fxPreset = -1
         Prefs.fxBass = 0
-        Prefs.fxVirtualizer = 0
+        Prefs.fxSpatialAudio = true
         Prefs.fxGain = 0
         binding.sliderBoost.value = 0f
         updateBoostLabel()
         binding.sliderBass.value = 0f
-        binding.sliderSurround.value = 0f
+        binding.switchSpatialAudio.isChecked = true
         updatePresetLabel()
     }
 
@@ -146,7 +146,7 @@ class EqualizerActivity : BaseActivity() {
         val presets = info?.presets.orEmpty()
         val preset = Prefs.fxPreset
         val name = presets.getOrNull(preset) ?: getString(R.string.eq_custom)
-        binding.btnPreset.text = getString(R.string.eq_preset) + ": " + name
+        binding.btnPreset.text = getString(R.string.eq_preset_label, name)
     }
 
     private fun formatHz(hz: Int): String =

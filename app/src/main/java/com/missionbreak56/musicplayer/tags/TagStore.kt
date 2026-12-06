@@ -1,8 +1,11 @@
 package com.missionbreak56.musicplayer.tags
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.os.storage.StorageManager
 import android.provider.OpenableColumns
 import com.kyant.taglib.AudioPropertiesReadStyle
 import com.kyant.taglib.Metadata
@@ -39,6 +42,7 @@ class TagSnapshot(
  * If anything fails after the original was touched, the backup is written back. The audio stream is
  * never decoded or re-encoded: TagLib only rewrites the tag area.
  */
+@SuppressLint("Recycle")
 object TagStore {
     private const val TMP_DIR = "tagedit"
     private const val COPY_BUFFER = 256 * 1024
@@ -65,6 +69,19 @@ object TagStore {
     }
 
     private fun tmpDir(context: Context): File = File(context.cacheDir, TMP_DIR).apply { mkdirs() }
+
+    @SuppressLint("UsableSpace")
+    private fun allocatableBytes(context: Context, directory: File): Long {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(StorageManager::class.java)
+            if (manager != null) {
+                return runCatching {
+                    manager.getAllocatableBytes(manager.getUuidForPath(directory))
+                }.getOrDefault(directory.usableSpace)
+            }
+        }
+        return directory.usableSpace
+    }
 
     /** Removes working files left behind by a process that died while saving (never the backups of a failed restore). */
     fun cleanLeftovers(context: Context) {
@@ -159,7 +176,7 @@ object TagStore {
             } catch (e: SecurityException) {
                 throw TagException(TagError.NO_WRITE_ACCESS, "No access to the file", e)
             }
-            if (size > 0 && dir.usableSpace < size * 2 + SPACE_MARGIN) {
+            if (size > 0 && allocatableBytes(context, dir) < size * 2 + SPACE_MARGIN) {
                 throw TagException(TagError.NO_SPACE, "Not enough free space for the safety copy")
             }
 

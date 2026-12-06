@@ -21,7 +21,7 @@ import java.util.concurrent.Executors
  */
 @OptIn(UnstableApi::class)
 class SongBitmapLoader(private val context: Context) : BitmapLoader {
-    private val fallback = DataSourceBitmapLoader(context)
+    private val fallback = DataSourceBitmapLoader.Builder(context).build()
     private val executor = Executors.newSingleThreadExecutor()
 
     override fun supportsMimeType(mimeType: String): Boolean = fallback.supportsMimeType(mimeType)

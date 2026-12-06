@@ -2,11 +2,11 @@ package com.missionbreak56.musicplayer.ui
 
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.missionbreak56.musicplayer.R
 import com.missionbreak56.musicplayer.data.Group
@@ -30,7 +30,7 @@ class SongAdapter(
         set(value) {
             if (field != value) {
                 field = value
-                notifyDataSetChanged()
+                notifyItemRangeChanged(0, itemCount)
             }
         }
 
@@ -41,7 +41,7 @@ class SongAdapter(
         set(value) {
             if (field != value) {
                 field = value
-                notifyDataSetChanged()
+                notifyItemRangeChanged(0, itemCount)
             }
         }
 
@@ -81,14 +81,14 @@ class SongAdapter(
         selecting = true
         selected.clear()
         if (first != null) selected.add(first.id)
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
         onSelectionChanged?.invoke()
     }
 
     fun stopSelecting() {
         selecting = false
         selected.clear()
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
         onSelectionChanged?.invoke()
     }
 
@@ -96,7 +96,7 @@ class SongAdapter(
     fun toggleSelectAll() {
         val all = items.map { it.id }
         if (all.isNotEmpty() && selected.containsAll(all)) selected.removeAll(all.toSet()) else selected.addAll(all)
-        notifyDataSetChanged()
+        notifyItemRangeChanged(0, itemCount)
         onSelectionChanged?.invoke()
     }
 
@@ -110,9 +110,17 @@ class SongAdapter(
 
     fun submit(list: List<Song>) {
         if (list == items) return
-        items = list
-        if (selecting && !keepSelectionOnFilter) selected.retainAll(list.map { it.id }.toSet())
-        notifyDataSetChanged()
+        val old = items
+        val next = list.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = next.size
+            override fun areItemsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition].id == next[newPosition].id
+            override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition] == next[newPosition]
+        })
+        items = next
+        if (selecting && !keepSelectionOnFilter) selected.retainAll(next.map { it.id }.toSet())
+        diff.dispatchUpdatesTo(this)
         if (selecting) onSelectionChanged?.invoke()
     }
 
@@ -142,16 +150,15 @@ class SongAdapter(
             b.btnMore.visibility = if (selecting) View.INVISIBLE else View.VISIBLE
             val showHandle = reorderMode && !selecting
             b.dragHandle.visibility = if (showHandle) View.VISIBLE else View.GONE
-            b.dragHandle.setOnTouchListener(
+            b.dragHandle.isLongClickable = showHandle
+            b.dragHandle.setOnLongClickListener {
                 if (showHandle) {
-                    View.OnTouchListener { _, event ->
-                        if (event.actionMasked == MotionEvent.ACTION_DOWN) onStartDrag?.invoke(this@VH)
-                        false
-                    }
+                    onStartDrag?.invoke(this@VH)
+                    true
                 } else {
-                    null
+                    false
                 }
-            )
+            }
             b.root.setOnClickListener {
                 val pos = bindingAdapterPosition
                 if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
@@ -184,8 +191,19 @@ class GroupAdapter(
 
     fun submit(list: List<Group>) {
         if (list == items) return
-        items = list
-        notifyDataSetChanged()
+        val old = items
+        val next = list.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = next.size
+            override fun areItemsTheSame(oldPosition: Int, newPosition: Int): Boolean {
+                val a = old[oldPosition]; val b = next[newPosition]
+                return a.kind == b.kind && a.key == b.key
+            }
+            override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition] == next[newPosition]
+        })
+        items = next
+        diff.dispatchUpdatesTo(this)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -303,13 +321,13 @@ class QueueAdapter(
             if (drag != null) {
                 b.btnMore.visibility = View.VISIBLE
                 b.btnMore.setImageResource(R.drawable.ic_drag_handle)
-                b.btnMore.setOnTouchListener { _, event ->
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN) drag(this@VH)
-                    false
-                }
+                b.btnMore.contentDescription = b.root.context.getString(R.string.cd_drag_handle)
+                b.btnMore.isLongClickable = true
+                b.btnMore.setOnLongClickListener { drag(this@VH); true }
             } else {
                 b.btnMore.visibility = View.GONE
-                b.btnMore.setOnTouchListener(null)
+                b.btnMore.setOnLongClickListener(null)
+                b.btnMore.isLongClickable = false
             }
             ArtLoader.load(b.imageArt, Library.song(entry.mediaId.toLongOrNull() ?: -1L), 160)
             b.root.setOnClickListener {
@@ -332,10 +350,18 @@ class LyricsAdapter(
     var colorIdle: Int? = null
 
     fun submit(list: List<LyricLine>) {
-        lines = list
+        val old = lines
+        val next = list.toList()
+        val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = old.size
+            override fun getNewListSize() = next.size
+            override fun areItemsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition].timeMs == next[newPosition].timeMs
+            override fun areContentsTheSame(oldPosition: Int, newPosition: Int) = old[oldPosition] == next[newPosition]
+        })
+        lines = next
         translations = null
         current = -1
-        notifyDataSetChanged()
+        diff.dispatchUpdatesTo(this)
     }
 
     fun setTranslations(values: List<String>?) {

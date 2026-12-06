@@ -158,12 +158,12 @@ class DetailActivity : PlayerBoundActivity() {
     /** A-Z strip on the side, shown for long lists sorted by title, artist or album. */
     private fun setupIndexBar(songs: List<Song>) {
         val density = resources.displayMetrics.density
-        val letters = indexLetters(songs)
-        val show = letters != null && letters.size > 12
+        val letters = indexLetters(songs)?.takeIf { it.size > 12 }
+        val show = letters != null
         binding.alphaBar.visibility = if (show) View.VISIBLE else View.GONE
         binding.textBubble.visibility = View.GONE
         binding.list.setPadding(0, 0, if (show) (22 * density).toInt() else 0, (8 * density).toInt())
-        if (!show || letters == null) return
+        if (letters == null) return
         binding.alphaBar.available = letters.toSet()
         binding.alphaBar.onLetter = { letter ->
             if (letter == null) {

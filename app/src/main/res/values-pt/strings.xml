@@ -7,13 +7,11 @@
     <string name="tab_albums">Álbuns</string>
     <string name="tab_artists">Artistas</string>
     <string name="tab_folders">Pastas</string>
-    <string name="tab_genres">Gêneros</string>
     <string name="search_hint">Pesquisar músicas, playlists e artistas</string>
     <string name="shuffle_all">Reprodução aleatória</string>
     <string name="play_all">Reproduzir</string>
     <string name="shuffle">Aleatório</string>
-    <string name="sort_by">Ordenar por</string>
-    <string name="sort_title">A a Z</string>
+    <string name="sort_title">A até Z</string>
     <string name="sort_artist">Artista</string>
     <string name="sort_album">Álbum</string>
     <string name="sort_date">Mais recentes</string>
@@ -24,15 +22,11 @@
     <string name="empty_list">Nada por aqui ainda</string>
     <string name="permission_required">Permita o acesso às suas músicas para montar sua biblioteca</string>
     <string name="grant_permission">Permitir acesso</string>
-    <string name="pick_a_song">Escolha uma música primeiro</string>
     <string name="unknown_title">Título desconhecido</string>
     <string name="unknown_artist">Artista desconhecido</string>
     <string name="unknown_album">Álbum desconhecido</string>
     <string name="menu_equalizer">Equalizador</string>
     <string name="menu_sleep_timer">Temporizador</string>
-    <string name="menu_themes">Temas</string>
-    <string name="menu_about">Sobre</string>
-    <string name="now_playing">Tocando agora</string>
     <string name="added_to_favorites">Adicionada às favoritas</string>
     <string name="removed_from_favorites">Removida das favoritas</string>
     <string name="play_next">Tocar em seguida</string>
@@ -54,7 +48,6 @@
     <string name="delete">Excluir</string>
     <string name="save">Salvar</string>
     <string name="added_to_playlist">Adicionada a %1$s</string>
-    <string name="playlist_deleted">Playlist excluída</string>
     <string name="delete_playlist_confirm">Excluir a playlist %1$s?</string>
     <string name="pl_favorites">Favoritas</string>
     <string name="pl_recently_added">Adicionadas recentemente</string>
@@ -68,32 +61,10 @@
     <string name="eq_preset">Predefinição</string>
     <string name="eq_custom">Personalizado</string>
     <string name="eq_bass">Reforço de graves</string>
-    <string name="eq_surround">Som surround</string>
+    <string name="eq_spatial_audio">Usar áudio espacial do sistema</string>
     <string name="eq_reset">Redefinir</string>
     <string name="eq_unavailable">O equalizador não está disponível neste dispositivo</string>
     <string name="eq_note">Os efeitos são aplicados enquanto a música toca</string>
-    <string name="themes_title">Temas</string>
-    <string name="theme_color">Cor de destaque</string>
-    <string name="appearance">Aparência</string>
-    <string name="mode_system">Padrão do sistema</string>
-    <string name="mode_light">Claro</string>
-    <string name="mode_dark">Escuro</string>
-    <string name="theme_violet">Violeta</string>
-    <string name="theme_blue">Azul</string>
-    <string name="theme_teal">Turquesa</string>
-    <string name="theme_green">Verde</string>
-    <string name="theme_orange">Laranja</string>
-    <string name="theme_red">Vermelho</string>
-    <string name="theme_pink">Rosa</string>
-    <string name="theme_gold">Dourado</string>
-    <string name="theme_x8">Neon</string>
-    <string name="theme_x9">Papel</string>
-    <string name="theme_x10">Oceano</string>
-    <string name="theme_x11">Pôr do sol</string>
-    <string name="theme_x12">Mono</string>
-    <string name="theme_x13">Floresta</string>
-    <string name="theme_x14">Rosé</string>
-    <string name="lyrics">Letra</string>
     <string name="no_lyrics">Sem letra para esta música</string>
     <string name="add_lyrics">Adicionar arquivo de letra (.lrc ou .txt)</string>
     <string name="remove_lyrics">Remover letra</string>
@@ -105,7 +76,7 @@
     <string name="about">Sobre</string>
     <string name="version_format">Versão %1$s</string>
     <string name="developer_format">Desenvolvido por %1$s</string>
-    <string name="about_body">O MissionPlayer é um player de músicas local, com visual moderno, feito para quem ouve a própria biblioteca. A reprodução é totalmente offline e não há anúncios, contas nem rastreadores.\n\nBIBLIOTECA\n• Abas Músicas, Álbuns, Artistas e Pastas, com ordem personalizável\n• Atalhos para Favoritas, Playlists e Recentes; suas próprias playlists\n• 7 ordens de exibição (A a Z, Z a A, mais recentes, mais tocadas, artista, álbum, duração), também dentro de álbuns, pastas e listas\n• Barra alfabética para pular direto para uma letra\n• Ocultar músicas e pastas (subpastas continuam visíveis)\n• Foto da pasta: da galeria ou das capas das músicas da pasta\n• Selecionar várias músicas de uma pasta e enviar para uma playlist\n• Adicionar músicas direto de dentro da playlist, com busca e seleção múltipla\n• Foto da playlist (galeria ou capas das músicas) que vira a mini capa na lista\n• Fila reorganizável: arraste as músicas para mudar a ordem (com o aleatório desligado)\n• Ordem Personalizada: arraste as músicas para organizar cada lista do seu jeito\n• Botão aleatório/sequência na notificação do player\n• Mais provedores de letras: QQ Music, LrcApi, Textyl e Lyrist\n• Sincronia das letras: ajuste automático (só com certeza), botões −0,5 s / +0,5 s / Auto / Zerar e suporte a [offset]\n• Aleatório corrigido: nenhuma música repete antes de todas tocarem\n• Backup e restauração de favoritas, playlists, fotos, estatísticas e ajustes em um arquivo na pasta que você escolher\n\nEDIÇÃO DE METADADOS\n• Editar título, artista, álbum, ano, faixa, gênero, letra e outras tags direto no arquivo (MP3, FLAC, OGG e M4A)\n• Busca automática de informações (MusicBrainz), de letra e de capa online\n• Gravação segura, com cópia de segurança e conferência; o áudio não é recodificado\n\nBUSCA\n• Por título, artista, álbum e também dentro das letras das músicas\n\nPLAYER\n• Mini player e tela Tocando agora com efeito liquid glass, que mistura as cores da capa\n• Capa do mini player gira bem devagar, estilo vinil, enquanto a música toca\n• Temas do player (só nele): Liquid glass, Preto AMOLED, Capa desfocada, Aurora, Cor sólida e Grafite\n• O player abre de baixo; deslize a capa para trocar de música\n• Letras sincronizadas (.lrc), texto (.txt) e letras embutidas nos arquivos\n• Letras automáticas: busca sozinha as que faltam e guarda para usar offline\n• Capas personalizadas: importar da galeria, buscar online pelo nome ou remover\n• Fila, repetir (desligado, tudo, uma) e aleatório\n• Aleatório sem repetir e que nunca termina\n• Retoma de onde parou: fila, música, ponto e modos salvos\n\nSOM\n• Equalizador com presets, reforço de graves e surround\n• Aumentar volume até cerca de +15 dB\n• Definir como toque e compartilhar\n\nATUALIZAÇÕES\n• Atualização dentro do app: ao abrir, ele verifica o GitHub e, se houver versão nova, baixa e instala sem sair (também em Sobre → Verificar atualizações)\n\nAPARÊNCIA\n• Modo claro, escuro ou do sistema\n• Personalização: ícone e nome do app, cor de destaque livre, cor ou imagem de fundo e 19 fontes\n• Tela cheia, inclusive sob o entalhe da câmera\n• Português (Brasil) e inglês\n\nESTATÍSTICAS\n• Músicas, artistas e álbuns mais ouvidos e tempo realmente ouvido, com botão para resetar\n\nPRIVACIDADE\n• Sem anúncios nem rastreadores. A internet é usada só para baixar letras, buscar capas e informações das músicas e verificar atualizações, quando você usa esses recursos</string>
+    <string name="about_body">O MissionPlayer é um player de músicas local, com visual moderno, feito para quem ouve a própria biblioteca. A reprodução é totalmente offline e não há anúncios, contas nem rastreadores.\n\nBIBLIOTECA\n• Abas Músicas, Álbuns, Artistas e Pastas, com ordem personalizável\n• Atalhos para Favoritas, Playlists e Recentes; suas próprias playlists\n• 7 ordens de exibição (A até Z, Z a A, mais recentes, mais tocadas, artista, álbum, duração), também dentro de álbuns, pastas e listas\n• Barra alfabética para pular direto para uma letra\n• Ocultar músicas e pastas (subpastas continuam visíveis)\n• Foto da pasta: da galeria ou das capas das músicas da pasta\n• Selecionar várias músicas de uma pasta e enviar para uma playlist\n• Adicionar músicas direto de dentro da playlist, com busca e seleção múltipla\n• Foto da playlist (galeria ou capas das músicas) que vira a mini capa na lista\n• Fila reorganizável: arraste as músicas para mudar a ordem (com o aleatório desligado)\n• Ordem Personalizada: arraste as músicas para organizar cada lista do seu jeito\n• Botão aleatório/sequência na notificação do player\n• Mais provedores de letras: QQ Music, LrcApi, Textyl e Lyrist\n• Sincronia das letras: ajuste automático (só com certeza), botões −0,5 s / +0,5 s / Auto / Zerar e suporte a [offset]\n• Aleatório corrigido: nenhuma música repete antes de todas tocarem\n• Backup e restauração de favoritas, playlists, fotos, estatísticas e ajustes em um arquivo na pasta que você escolher\n\nEDIÇÃO DE METADADOS\n• Editar título, artista, álbum, ano, faixa, gênero, letra e outras tags direto no arquivo (MP3, FLAC, OGG e M4A)\n• Busca automática de informações (MusicBrainz), de letra e de capa online\n• Gravação segura, com cópia de segurança e conferência; o áudio não é recodificado\n\nBUSCA\n• Por título, artista, álbum e também dentro das letras das músicas\n\nPLAYER\n• Mini player e tela Tocando agora com efeito liquid glass, que mistura as cores da capa\n• Capa do mini player gira bem devagar, estilo vinil, enquanto a música toca\n• Temas do player (só nele): Liquid glass, Preto AMOLED, Capa desfocada, Aurora, Cor sólida e Grafite\n• O player abre de baixo; deslize a capa para trocar de música\n• Letras sincronizadas (.lrc), texto (.txt) e letras embutidas nos arquivos\n• Letras automáticas: busca sozinha as que faltam e guarda para usar offline\n• Capas personalizadas: importar da galeria, buscar online pelo nome ou remover\n• Fila, repetir (desligado, tudo, uma) e aleatório\n• Aleatório sem repetir e que nunca termina\n• Retoma de onde parou: fila, música, ponto e modos salvos\n\nSOM\n• Equalizador com presets, reforço de graves e áudio espacial do sistema\n• Aumentar volume até cerca de +15 dB\n• Definir como toque e compartilhar\n\nATUALIZAÇÕES\n• Atualização dentro do app: ao abrir, ele verifica o GitHub e, se houver versão nova, baixa e instala sem sair (também em Sobre → Verificar atualizações)\n\nAPARÊNCIA\n• Modo claro, escuro ou do sistema\n• Personalização: ícone e nome do app, cor de destaque livre, cor ou imagem de fundo e 19 fontes\n• Tela cheia, inclusive sob o entalhe da câmera\n• Português (Brasil) e inglês\n\nESTATÍSTICAS\n• Músicas, artistas e álbuns mais ouvidos e tempo realmente ouvido, com botão para resetar\n\nPRIVACIDADE\n• Sem anúncios nem rastreadores. A internet é usada só para baixar letras, buscar capas e informações das músicas e verificar atualizações, quando você usa esses recursos</string>
     <string name="cd_back">Voltar</string>
     <string name="cd_more">Mais opções</string>
     <string name="cd_search">Buscar</string>
@@ -118,7 +89,6 @@
     <string name="cd_queue">Fila</string>
     <string name="cd_sort">Ordenar</string>
     <string name="cd_art">Capa do álbum</string>
-    <string name="cd_timer">Temporizador</string>
     <string name="cd_equalizer">Equalizador</string>
     <string name="cd_lyrics">Letra</string>
     <string name="tile_recent">Recente</string>
@@ -133,7 +103,6 @@
     <string name="hidden_folder_label">Pasta: %1$s</string>
     <string name="hide_folder_confirm">Ocultar %1$s e todas as suas músicas? Você pode mostrar de novo em Itens ocultos.</string>
     <string name="indexing_lyrics">Indexando letras para a busca…</string>
-    <string name="search_lyrics_hint">Encontrado na letra</string>
     <string name="folder_change_photo">Alterar foto da pasta</string>
     <string name="folder_remove_photo">Remover foto da pasta</string>
     <string name="folder_pick_from_songs">Escolher foto das músicas</string>
@@ -167,10 +136,12 @@
     <string name="select_none">Nenhuma</string>
     <plurals name="n_selected">
         <item quantity="one">%d selecionada</item>
+        <item quantity="many">%d selecionadas</item>
         <item quantity="other">%d selecionadas</item>
     </plurals>
     <plurals name="n_added_to_playlist">
         <item quantity="one">%1$d música adicionada a %2$s</item>
+        <item quantity="many">%1$d músicas adicionadas a %2$s</item>
         <item quantity="other">%1$d músicas adicionadas a %2$s</item>
     </plurals>
     <string name="already_in_playlist">Essas músicas já estão em %1$s</string>
@@ -182,11 +153,15 @@
     <string name="playlist_remove_photo">Remover foto da playlist</string>
     <string name="sort_custom">Personalizada</string>
     <string name="lyrics_translate">Traduzir letra para português</string>
-    <string name="lyrics_hide_translation">Ocultar tradução</string>
     <string name="lyrics_disable_translation">Desativar tradução</string>
     <string name="lyrics_translation_loading">Traduzindo…</string>
     <string name="lyrics_translation_failed">Tradução indisponível. A letra original foi mantida.</string>
     <string name="lyrics_translation_notice_title">Serviço externo de tradução</string>
     <string name="lyrics_translation_notice_body">Ao traduzir, o texto da letra será enviado ao MyMemory, um serviço de terceiros. O uso gratuito sem cadastro é limitado a 5.000 caracteres por dia, e o serviço pode ficar indisponível. Não é necessária chave de API. A letra original e seus tempos no aparelho não serão alterados.</string>
     <string name="lyrics_translation_continue">Continuar</string>
+    <string name="cd_drag_handle">Mantenha pressionado para arrastar e reordenar</string>
+    <string name="tab_reorder_item">☰   %1$s</string>
+    <string name="eq_preset_label">Predefinição: %1$s</string>
+    <string name="metadata_duration">Duração: %1$s</string>
+    <string name="metadata_cover_will_save">%1$s — será gravada ao salvar</string>
 </resources>

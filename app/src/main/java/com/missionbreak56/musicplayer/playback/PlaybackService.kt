@@ -155,7 +155,7 @@ class PlaybackService : MediaSessionService() {
                 .add(PlaybackQueue.REFRESH_SONG)
                 .add(PlaybackQueue.TOGGLE_SHUFFLE)
                 .build()
-            return MediaSession.ConnectionResult.AcceptedResultBuilder(session)
+            return MediaSession.ConnectionResult.AcceptedResultBuilder(session, controller)
                 .setAvailableSessionCommands(commands)
                 .setCustomLayout(ImmutableList.of(shuffleButton(exo?.shuffleModeEnabled == true)))
                 .build()
@@ -267,7 +267,7 @@ class PlaybackService : MediaSessionService() {
                 indexes.forEach { order.add(it) }
             }
         }
-        unplayed.forEach { order.add(it) }
+        for (index in unplayed) order.add(index)
         for (i in 0 until n) order.add(i) // safety net: nothing may be missing
         applyOrder(p, order.toList())
     }
@@ -309,9 +309,9 @@ class PlaybackService : MediaSessionService() {
     // ----- Notification button: shuffle <-> in order -----
 
     private fun shuffleButton(shuffleOn: Boolean): CommandButton =
-        CommandButton.Builder()
+        CommandButton.Builder(CommandButton.ICON_UNDEFINED)
             .setDisplayName(if (shuffleOn) tr("Aleatório", "Shuffle") else tr("Em sequência", "In order"))
-            .setIconResId(if (shuffleOn) R.drawable.ic_notif_shuffle else R.drawable.ic_notif_sequence)
+            .setCustomIconResId(if (shuffleOn) R.drawable.ic_notif_shuffle else R.drawable.ic_notif_sequence)
             .setSessionCommand(PlaybackQueue.TOGGLE_SHUFFLE)
             .build()
 
@@ -349,7 +349,7 @@ class PlaybackService : MediaSessionService() {
             startPositionTick()
             startListenTick()
         }
-        AudioFx.attach(player.audioSessionId)
+        AudioFx.attach(player)
         SleepTimer.onFinish = { player.pause() }
 
         val provider = DefaultMediaNotificationProvider.Builder(this).build()

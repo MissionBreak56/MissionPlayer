@@ -10,8 +10,8 @@ import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
-import android.media.ExifInterface
 import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import com.google.android.material.color.MaterialColors
 import com.missionbreak56.musicplayer.data.Prefs
 import java.io.File

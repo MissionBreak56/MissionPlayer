@@ -79,7 +79,7 @@ class SettingsActivity : BaseActivity() {
         header(tr("Áudio e letras", "Audio and lyrics"))
         entry(
             tr("Equalizador", "Equalizer"),
-            tr("Presets, bandas, graves, surround e aumento de volume", "Presets, bands, bass, surround and volume boost")
+            tr("Presets, bandas, graves, áudio espacial do sistema e aumento de volume", "Presets, bands, bass, system spatial audio and volume boost")
         ) { open(EqualizerActivity::class.java) }
         switchEntry(
             tr("Letras automáticas", "Automatic lyrics"),

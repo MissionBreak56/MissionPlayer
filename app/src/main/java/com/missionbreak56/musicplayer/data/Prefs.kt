@@ -1,5 +1,6 @@
 package com.missionbreak56.musicplayer.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
@@ -30,7 +31,7 @@ object Prefs {
     private const val KEY_FX_PRESET = "fx_preset"
     private const val KEY_FX_LEVELS = "fx_levels"
     private const val KEY_FX_BASS = "fx_bass"
-    private const val KEY_FX_VIRT = "fx_virtualizer"
+    private const val KEY_FX_SPATIAL = "fx_spatial_audio"
     private const val KEY_FX_GAIN = "fx_gain"
     private const val KEY_SHUFFLE = "play_shuffle"
     private const val KEY_REPEAT = "play_repeat"
@@ -107,9 +108,10 @@ object Prefs {
     fun allEntries(): Map<String, Any?> = store().all
 
     /** Replaces all saved settings with [entries] (restore). Types are kept. */
+    @SuppressLint("ApplySharedPref")
     fun replaceAll(entries: Map<String, Any?>) {
         val editor = store().edit().clear()
-        entries.forEach { (key, value) ->
+        for ((key, value) in entries) {
             when (value) {
                 is Boolean -> editor.putBoolean(key, value)
                 is Int -> editor.putInt(key, value)
@@ -125,6 +127,10 @@ object Prefs {
 
     fun registerListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
         store().registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unregisterListener(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        store().unregisterOnSharedPreferenceChangeListener(listener)
     }
 
     // ----- Appearance / list options -----
@@ -363,7 +369,7 @@ object Prefs {
 
     fun savePlaylists(map: Map<String, List<Long>>) {
         val snapshot = LinkedHashMap<String, MutableList<Long>>()
-        map.forEach { (k, v) -> snapshot[k] = v.toMutableList() }
+        for ((key, value) in map) snapshot[key] = value.toMutableList()
         playlistsCache = snapshot
         val raw = map.entries.joinToString(SEP_ENTRY) { (name, ids) ->
             val safeName = name.replace(SEP_ENTRY, " ").replace(SEP_FIELD, "/")
@@ -399,7 +405,7 @@ object Prefs {
         val map = playlists()
         val list = map.getOrPut(safe) { mutableListOf() }
         var added = 0
-        songIds.forEach { id ->
+        for (id in songIds) {
             if (!list.contains(id)) {
                 list.add(id)
                 added++
@@ -428,7 +434,7 @@ object Prefs {
         val map = playlists()
         val ids = map.remove(old) ?: return null
         val target = map.getOrPut(safe) { mutableListOf() }
-        ids.forEach { if (!target.contains(it)) target.add(it) }
+        for (id in ids) if (!target.contains(id)) target.add(id)
         savePlaylists(map)
         return safe
     }
@@ -482,7 +488,7 @@ object Prefs {
     fun addListened(delta: Map<Long, Long>) {
         if (delta.isEmpty()) return
         val map = listenedMs().toMutableMap()
-        delta.forEach { (id, ms) -> map[id] = (map[id] ?: 0L) + ms }
+        for ((id, ms) in delta) map[id] = (map[id] ?: 0L) + ms
         listenCache = map
         store().edit()
             .putString(KEY_LISTEN, map.entries.joinToString(",") { "${it.key}:${it.value}" })
@@ -552,9 +558,10 @@ object Prefs {
         get() = sp?.getInt(KEY_FX_BASS, 0) ?: 0
         set(value) { store().edit().putInt(KEY_FX_BASS, value).apply() }
 
-    var fxVirtualizer: Int
-        get() = sp?.getInt(KEY_FX_VIRT, 0) ?: 0
-        set(value) { store().edit().putInt(KEY_FX_VIRT, value).apply() }
+    /** Let Android decide whether supported spatial audio should be applied. */
+    var fxSpatialAudio: Boolean
+        get() = sp?.getBoolean(KEY_FX_SPATIAL, true) ?: true
+        set(value) { store().edit().putBoolean(KEY_FX_SPATIAL, value).apply() }
 
     /** Volume boost above the normal maximum, in millibels (0 = off). */
     var fxGain: Int

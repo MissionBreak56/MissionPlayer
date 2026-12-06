@@ -41,7 +41,7 @@ object Dialogs {
             }
 
             override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-                (holder.itemView as TextView).text = "\u2261   " + titles[items[position]]
+                (holder.itemView as TextView).text = activity.getString(R.string.tab_reorder_item, titles[items[position]])
             }
         }
 
