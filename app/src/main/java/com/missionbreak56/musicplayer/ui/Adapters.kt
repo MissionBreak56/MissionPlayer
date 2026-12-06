@@ -152,7 +152,12 @@ class SongAdapter(
             b.dragHandle.visibility = if (showHandle) View.VISIBLE else View.GONE
             b.dragHandle.isLongClickable = showHandle
             b.dragHandle.setOnLongClickListener {
-                if (showHandle) { onStartDrag?.invoke(this@VH); true } else false
+                if (showHandle) {
+                    onStartDrag?.invoke(this@VH)
+                    true
+                } else {
+                    false
+                }
             }
             b.root.setOnClickListener {
                 val pos = bindingAdapterPosition
